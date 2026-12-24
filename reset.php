@@ -4,7 +4,7 @@ require_once dirname(__FILE__) . '/classes/helpers/UserHelper.php';
 require_once dirname(__FILE__) . '/../../creds/dhpath.inc';
 require_once 'classes/helpers/session.php';
 $session = new Session();
-         
+
 $result = array();
 $validToken = "";
 $isValidToken = false;
@@ -115,19 +115,18 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
+        <link href="assets/css/bootstrap-control-states.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/signin.css" rel="stylesheet">
 
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		<!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-		  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-		<![endif]-->
+
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="https://code.jquery.com/jquery-1.10.2.min.js" type="text/javascript"></script>
+		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
-		<script src="assets/js/bootstrap.min.js" type="text/javascript"></script>	
+		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>
         <script type="text/javascript">
             $(function(){
                 /**
@@ -180,7 +179,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                     } 
                     return false;
                 });
-                
+
                 /**
                 Collect new password                
                 */
@@ -234,7 +233,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
 			<div class="container">
 				<div class="navbar-header">
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+					<button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
 						<span class="sr-only">Toggle navigation</span>
 						<span class="icon-bar"></span>
 						<span class="icon-bar"></span>
@@ -245,8 +244,8 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 				<div class="collapse navbar-collapse">
 					<ul class="nav navbar-nav">
 						<li class="active"><a href="./">Home</a></li>
-						<li><a href="#aboutModal" data-toggle="modal" id="about">About</a></li>
-						<li><a href="#howtoModal" data-toggle="modal" id="howto">How To</a></li>
+						<li><a href="#aboutModal" data-bs-toggle="modal" id="about">About</a></li>
+						<li><a href="#howtoModal" data-bs-toggle="modal" id="howto">How To</a></li>
 					</ul>				  
 				</div><!-- /.nav-collapse -->
 			</div><!-- /.container -->
@@ -255,7 +254,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 		<div class="container">
             <div class="row" style="margin-top:25px;">
                 <div class="col-xs-12 col-md-8" id="confirmEmailDiv">     
-                    
+
                     <?php  if ($isValidToken) { ?>
                         <div class="alert alert-danger" id="errorMessage" style="display:none"></div>
                         <div class="alert alert-success" id="successMessage" style="display:none"></div>
@@ -273,7 +272,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                             <button type="submit" class="btn btn-primary">Submit</button>
                             <button type="button" class="btn btn-default">Clear</button> 
                         </form>                         
-                        
+
 
                         <form style="display:none;" id="resetPasswordForm" name="resetPasswordForm" class="form-signin" role="form" method="post" action="classes/controllers/authcontroller.php"  >
                             <div class="form-group">
@@ -286,9 +285,9 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                             </div>
                             <input type="hidden" id="action" name="action" value="resetPassword" />
                             <button type="submit" class="btn btn-primary">Submit</button>
-                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
                         </form>  
-                            
+
                         <?php if (isset($session->resetRequestValidated) && $session->resetRequestValidated){ ?>
                         <?php } ?>  
                     <?php } else { ?>  
@@ -308,7 +307,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    <?php require_once("includes/analyticstracking.inc") ?>
+
   </body>
 </html>
 

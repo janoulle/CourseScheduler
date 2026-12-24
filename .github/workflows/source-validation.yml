@@ -1,0 +1,31 @@
+name: Locked browser and canvas validation
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      npm_config_ignore_scripts: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: test "$(node --version)" = "v$(cat .nvmrc)"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:controls
+      - run: git diff --quiet -- assets/css/bootstrap-controls.css
+      - run: npm run check:vendor
+      - name: Check changed browser source syntax
+        run: |
+          node --check assets/js/section-rectangle.js
+          node --check assets/js/coursepicker.js
+          node --check assets/js/share.js

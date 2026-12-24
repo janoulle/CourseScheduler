@@ -5,7 +5,6 @@ $(function(){
     //function to clear local storage and change the semester selection
 	$('#semesterSelection').change(function(){
 		clearLocalStorage();
-        ga('send', 'event', 'Change Semester', 'Dropdown box', $(this).val());
         $('#semesterSelectionForm').submit();
 	});	
             
@@ -72,7 +71,6 @@ function displaySchedule(){
 /* Function called when user clicks the Remove All Button*/
 function removeAll(){
 	$('#removeAllSectionInfo').show();
-    ga('send', 'event', 'Create New User Schedule', 'Remove All Button Clicked');
     $('body').css('cursor', 'wait');
 	$.ajax({
 		type: "POST",
@@ -116,7 +114,7 @@ function filterListings(){
     $('body').css('cursor', 'wait');
     $.ajax({
     	type: "POST",
-        url: 'http://apps.janeullah.com/coursepicker/classes/controllers/coursecontroller.php',
+        url: 'https://apps.janeullah.com/coursepicker/classes/controllers/coursecontroller.php',
         data: { action : "filterSections", available: av, full : full, cancelled : can},
         dataType: "json"
     })
@@ -129,7 +127,7 @@ function filterListings(){
     })
     .fail(function(msg){
         $('body').css('cursor', 'auto');
-        $('#errorMessage').empty().append(msg.responseText).show();
+        $('#errorMessage').empty().text(msg.responseText).show();
         $('#message').empty().hide();
         console.log(msg.responseText);
     });
@@ -210,10 +208,9 @@ function expandDiv(){
 /* Add a single section*/
 function addSection(callNumber){
 	console.log("call number: " + callNumber);
-    ga('send', 'event', 'Add Section', 'User clicked', 'addSection', callNumber);
 	$.ajax({
 		type: "POST",
-        url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+        url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
         data: { action : "addSection", addSectionCallNumber : callNumber},
         dataType: "json"
     })
@@ -236,7 +233,7 @@ function addSection(callNumber){
 	})
     .fail(function(msg){
         $('body').css('cursor', 'auto');
-        $('#errorMessage').html("").append(msg.responseText).show();
+        $('#errorMessage').html("").text(msg.responseText).show();
         $('#message').html("").hide();
         console.log(msg.responseText);
     });
@@ -248,7 +245,6 @@ function addSection(callNumber){
 function removeSection(callNumber){
 	var formName = "#removeSectionForm_" + callNumber;
 	//console.log(formName);
-    ga('send', 'event', 'Remove Section', 'user clicked','removeSection', callNumber);
 	$('body').css('cursor', 'wait');
 	$.ajax({
 		type: "POST",
@@ -286,7 +282,7 @@ function removeSection(callNumber){
         }
 	})
   	.fail(function(msg){
-  		$('#errorMessage').html("").append(msg.responseText).show();
+		$('#errorMessage').html("").text(msg.responseText).show();
   		$('#message').html("").hide();
 		console.log("Error: " + msg.responseText);
 	});

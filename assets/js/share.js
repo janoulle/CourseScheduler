@@ -297,6 +297,7 @@ function drawTable(){
     
     //Draw day row
     var line = new fabric.Line([0,30,CANVAS_WIDTH,30],{
+        originX: 'left', originY: 'top',
         left:0,
         top:30,
         stroke: 'black'
@@ -308,7 +309,8 @@ function drawTable(){
 	//Draw vertical lines
     CELL_WIDTH = 130;
 	for ( var x = CELL_WIDTH; x <= CANVAS_WIDTH - CELL_WIDTH; x += CELL_WIDTH) {
-        var line = new fabric.Line([x, 0, x, CANVAS_HEIGHT], { 
+        var line = new fabric.Line([x, 0, x, CANVAS_HEIGHT], {
+        originX: 'left', originY: 'top',
             left: x,
             top: 0,
             stroke: 'black'
@@ -321,7 +323,8 @@ function drawTable(){
 	//Draw horizontal lines
     CELL_HEIGHT = 48;
 	for ( var y = (CELL_HEIGHT + 30); y <= CANVAS_HEIGHT - CELL_HEIGHT; y += CELL_HEIGHT) {
-        var line = new fabric.Line([0, y, CANVAS_WIDTH, y], { 
+        var line = new fabric.Line([0, y, CANVAS_WIDTH, y], {
+        originX: 'left', originY: 'top',
             left: 0,
             top: y,
             stroke: 'black'
@@ -334,14 +337,15 @@ function drawTable(){
  	//Draw hour text messengers
     var y = 30;    
 	for ( var counter = 0; counter < timesOfDay.length; counter++) {
-		var time = new fabric.Text(timesOfDay[counter], {
+		var time = new fabric.FabricText(timesOfDay[counter], {
+        originX: 'left', originY: 'top',
             left: 2, 
             top: y+10,
             fontSize: 24,
             fontWeight: 'bold',
             textAlign: 'center',
             fill: '#000000',
-            fontFamily: 'Helvetica Neue'
+            fontFamily: 'sans-serif'
         });
         time.set('selectable',false);
         y += CELL_HEIGHT;
@@ -351,17 +355,19 @@ function drawTable(){
  	//Draw days text messengers
 	var x = CELL_WIDTH + 15;
 	for ( var counter = 0; counter < daysOfWeek.length; counter++) {
-		var time = new fabric.Text(daysOfWeek[counter], {
+		var time = new fabric.FabricText(daysOfWeek[counter], {
+        originX: 'left', originY: 'top',
             left: x, 
             top: 1,
-            fontSize: 22,
+            fontSize: 18,
             fontWeight: 'bold',
             textAlign: 'left',
             textTransformation: 'uppercase',
             fill: '#000000',
-            fontFamily: 'Helvetica Neue'
+            fontFamily: 'sans-serif'
         });
         time.set('selectable',false);
+        if (time.getScaledWidth() > CELL_WIDTH - 20) time.scaleToWidth(CELL_WIDTH - 20);
 		x += CELL_WIDTH;
 		ctx.add(time);
 	} 
@@ -374,40 +380,7 @@ function drawTable(){
  * Custom Rectangle object for drawing meetings
  * 
  */ 
-var LabeledRect = fabric.util.createClass(fabric.Rect, {
-
-    type: 'sectionRectangle',
-
-    initialize: function(options) {
-        options || (options = { });
-
-        this.callSuper('initialize', options);
-        this.set('coursePrefix', options.coursePrefix || '');
-        this.set('courseNumber', options.courseNumber || '');
-        this.set('callNumber', options.callNumber || '');
-        this.set({ rx: 10, ry: 10 });
-    },
-
-    toObject: function() {
-        return fabric.util.object.extend(this.callSuper('toObject'), {
-            callNumber: this.get('callNumber'),
-            coursePrefix: this.get('coursePrefix'),
-            courseNumber: this.get('courseNumber')
-        });
-    },
-
-    _render: function(ctx) {
-        this.callSuper('_render', ctx);
-
-        // make font and fill values of labels configurable
-        /*ctx.font = this.labelFont;
-        ctx.fillStyle = this.labelFill;*/
-        ctx.font = '20px Helvetica';
-        ctx.fillStyle = '#fff';    
-        ctx.fillText(this.coursePrefix + " " + this.courseNumber, -this.width/2 + 10, -this.height/2 + 20);
-        ctx.fillText(this.callNumber, -this.width/2 + 40, -this.height/2 + 40);
-    }
-});
+// LabeledRect is defined once in section-rectangle.js.
 
 
 function getBuildingName(buildingNumber){
