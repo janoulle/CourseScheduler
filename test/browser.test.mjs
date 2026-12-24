@@ -83,6 +83,9 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    await page.locator('#loginModal a[href="#forgotPassword"]').click();
    await page.waitForFunction(()=>document.querySelector('#forgotPassword').classList.contains('active'));
    assert.ok(await page.locator('#forgotPassword').isVisible());
+   assert.equal(await page.locator('#loginModal .tab-pane.active').count(),1);
+   assert.equal(await page.locator('#regularlogin').isVisible(),false);
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#forgotPassword')).opacity==='1');
    await page.screenshot({path:'test-results/'+layout+'-dialog-tab.png',fullPage:true});
    await page.keyboard.press('Escape');
    await page.locator('#loginModal').waitFor({state:'hidden'});
@@ -97,8 +100,10 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    assert.ok((await page.locator('.popover').innerText()).includes('available sections'));
    await page.screenshot({path:'test-results/'+layout+'-controls.png',fullPage:true});
    await page.mouse.move(0,0);
+   await page.locator('.popover').waitFor({state:'hidden'});
    await page.locator('#startTour').click();
    await page.locator('.joyride-tip-guide:visible').waitFor();
+   await page.waitForFunction(()=>[...document.querySelectorAll('.joyride-tip-guide')].some(node=>getComputedStyle(node).display!=='none' && Number(getComputedStyle(node).opacity)>=0.99));
    assert.ok((await page.locator('.joyride-tip-guide:visible').innerText()).includes('guided tour'));
    await page.screenshot({path:'test-results/'+layout+'-tour.png',fullPage:true});
    await page.locator('.joyride-next-tip:visible').click();

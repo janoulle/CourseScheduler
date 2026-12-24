@@ -76,3 +76,10 @@ collapse classes. Bootstrap 5's component partials do not reset those values
 for its show state. A small state stylesheet now makes open controls visible.
 Tests wait for completed collapse transitions and actual dialog/popover opacity,
 rather than treating an invisible-but-present element as a rendered success.
+
+Visual review also found that legacy tab links lacked the current nav-link
+identity. The links and panels now use Bootstrap's tab roles, selection state
+and labels. The check requires exactly one active pane and an invisible old
+pane. Dialog close buttons have an accessible name and remain at the right of
+the header. Tour screenshots wait until the previous popover is gone and the
+tour has finished fading in.
