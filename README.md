@@ -207,7 +207,10 @@ signing, provider calls or accounts. Existing private configuration is not read.
 
 This is a narrow transport patch. It does not make the old library maintained,
 restore retired Twitter endpoints, or verify the complete login/posting flow.
-Migration of the legacy authentication and analytics callers remains separate.
+The two real entrypoints still load the same external credential file before
+constructing the client. Loading the library alone no longer reads credentials;
+the fixture supplies synthetic constants. Migration of the legacy authentication
+and analytics callers remains separate.
 No server deployment or owner-Mac runtime is changed.
 
 - [cURL's default CA store](https://curl.se/libcurl/c/CURLOPT_CAINFO.html)

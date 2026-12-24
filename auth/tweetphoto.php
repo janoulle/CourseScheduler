@@ -2,6 +2,7 @@
 require_once dirname(__FILE__) . '/../../../creds/dhpath.inc';
 require_once dirname(__FILE__) . '/../../../creds/coursepicker_debug.inc';
 require_once dirname(__FILE__) . '/../classes/helpers/session.php';
+require_once dirname(__FILE__) . '/../../../creds/twitter_coursepicker.inc';
 require_once dirname(__FILE__) . '/../includes/tmhoauth/tmhOAuth.php';
 
 $result = array();
