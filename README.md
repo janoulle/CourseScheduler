@@ -120,7 +120,9 @@ on PHP 8. Do not deploy the server based only on the mailer tests. In particular
 Securimage is now pinned to the 3.6.8 branch that patches its published
 HTML-injection advisory. Version 4.0.2 was inspected but changes the CAPTCHA-ID
 and storage APIs; it is not a compatible drop-in replacement for these callers.
-Neither branch has a recent release. The long-term CAPTCHA choice remains open. The retired reCAPTCHA v1
+Neither branch has a recent release. Packagist explicitly marks the package
+abandoned. This is an interim advisory patch. Replace it as part of the
+maintained-runtime and authentication work before public deployment. The retired reCAPTCHA v1
 integration needs a provider and account decision. No data, database, credentials,
 CAPTCHA account, email service or live deployment was changed by this work.
 
