@@ -29,3 +29,4 @@ jobs:
           node --check assets/js/section-rectangle.js
           node --check assets/js/coursepicker.js
           node --check assets/js/share.js
+          node --check assets/js/drawings.js

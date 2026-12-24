@@ -215,3 +215,10 @@ No server deployment or owner-Mac runtime is changed.
 
 - [cURL's default CA store](https://curl.se/libcurl/c/CURLOPT_CAINFO.html)
 - [Original tmhOAuth configuration](https://github.com/themattharris/tmhOAuth)
+
+
+Section-result headings use browser text nodes for the entered course value.
+Markup-like input stays visible as text. The badge, collapse/expand control and
+empty-result behavior stay available. The hosted Firefox regression exercises
+normal and markup-like input at desktop and mobile sizes. It uses synthetic
+sections and blocks all external requests; it does not test a live course API.
