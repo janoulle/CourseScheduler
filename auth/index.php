@@ -214,7 +214,7 @@ if (!isset($params['oauth_token'])) {
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">		
         <!-- Bootstrap -->
 		<link href="../assets/css/bootstrap.min.css" rel="stylesheet">
-		<link href="../assets/css/bootstrap-controls.css" rel="stylesheet">   
+		<link href="../assets/css/bootstrap-controls.css" rel="stylesheet">
 
         <style type="text/css">
         body {
@@ -224,12 +224,12 @@ if (!isset($params['oauth_token'])) {
         </style>
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		
+
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="../assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>	
+		<script src="../assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
         
         <!-- Include all compiled plugins (below), or include individual files as needed -->
-		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
+		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>
     </head>
 	<body>
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">

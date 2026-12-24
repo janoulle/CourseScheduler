@@ -193,7 +193,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </style>
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		
+
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
 		<script src="../assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
         <!--<script type="text/javascript">
@@ -206,7 +206,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </script>-->
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
         <?php if ($defaultSchedule && $defaultSchedule instanceOf UserSchedule) { ?> 	
-            <script src="../assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>  
+            <script src="../assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>
             <script src="../assets/js/section-rectangle.js"></script>
 		<script src="../assets/js/share.js" type="text/javascript"></script>
             <script src="../assets/js/schedule.js" type="text/javascript"></script>
@@ -250,7 +250,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                 } 
             </script>
         <?php } ?>
-		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
+		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>
 		<!--JS related to the signup/login functions -->
 		<script src="../assets/js/register.js" type="text/javascript"></script>
 	</head>
@@ -288,7 +288,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 										."</li>";
 							echo $submenu;
 						} else {
-							echo "<li id=\"signupLi\"><a id=\"signup\" data-bs-toggle=\"modal\" href=\"#signupModal\">Sign Up</a></li>";						
+							echo "<li id=\"signupLi\"><a id=\"signup\" data-bs-toggle=\"modal\" href=\"#signupModal\">Sign Up</a></li>";
 							echo "<li id=\"loginLi\"><a id=\"login\" data-bs-toggle=\"modal\" href=\"#loginModal\">Log In</a></li>";
 						} ?>
 						

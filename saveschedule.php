@@ -135,16 +135,16 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		
+
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>	
+		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
         <?php if ($user && $schedule) { ?> 	
-            <script src="assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>  
+            <script src="assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>
             <script src="assets/js/section-rectangle.js"></script>
 		<script src="assets/js/coursepicker.js" type="text/javascript"></script>
         <?php } ?>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
-		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
+		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>
 		<!--JS handling saving, sharing, downloading schedules -->
 		<script src="assets/js/schedule.js" type="text/javascript"></script>
 		<!--JS related to the signup/login functions -->
@@ -199,7 +199,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
                                 </ul>
                             </li>
                         <?php } else { ?>
-                            <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>						
+                            <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>
                             <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
 					</ul>				  

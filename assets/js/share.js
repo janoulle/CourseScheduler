@@ -310,7 +310,7 @@ function drawTable(){
     CELL_WIDTH = 130;
 	for ( var x = CELL_WIDTH; x <= CANVAS_WIDTH - CELL_WIDTH; x += CELL_WIDTH) {
         var line = new fabric.Line([x, 0, x, CANVAS_HEIGHT], {
-        originX: 'left', originY: 'top', 
+        originX: 'left', originY: 'top',
             left: x,
             top: 0,
             stroke: 'black'
@@ -324,7 +324,7 @@ function drawTable(){
     CELL_HEIGHT = 48;
 	for ( var y = (CELL_HEIGHT + 30); y <= CANVAS_HEIGHT - CELL_HEIGHT; y += CELL_HEIGHT) {
         var line = new fabric.Line([0, y, CANVAS_WIDTH, y], {
-        originX: 'left', originY: 'top', 
+        originX: 'left', originY: 'top',
             left: 0,
             top: y,
             stroke: 'black'

@@ -286,7 +286,7 @@ function removeSection(callNumber){
         }
 	})
   	.fail(function(msg){
-  		$('#errorMessage').html("").text(msg.responseText).show();
+		$('#errorMessage').html("").text(msg.responseText).show();
   		$('#message').html("").hide();
 		console.log("Error: " + msg.responseText);
 	});
