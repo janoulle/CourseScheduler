@@ -64,11 +64,10 @@ class tmhOAuth {
         // for security this should always be set to true.
         'use_ssl'                    => true,
 
-        // you can get the latest cacert.pem from here http://curl.haxx.se/ca/cacert.pem
-        // if you're getting HTTP 0 responses, check cacert.pem exists and is readable
-        // without it curl won't be able to create an SSL connection
-        'curl_cainfo'                => __DIR__ . DIRECTORY_SEPARATOR . 'cacert.pem',
-        'curl_capath'                => __DIR__,
+        // Use the runtime's maintained CA store. False skips only the old
+        // CA-file/path override; peer and hostname verification remain enabled.
+        'curl_cainfo'                => false,
+        'curl_capath'                => false,
 
         'curl_followlocation'        => false, // whether to follow redirects or not
 
@@ -784,6 +783,8 @@ class tmhOAuth {
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_SSL_VERIFYPEER => $this->config['curl_ssl_verifypeer'],
       CURLOPT_SSL_VERIFYHOST => $this->config['curl_ssl_verifyhost'],
+      CURLOPT_SSLVERSION     => CURL_SSLVERSION_TLSv1_2,
+      CURLOPT_PROTOCOLS_STR  => 'https',
 
       CURLOPT_FOLLOWLOCATION => $this->config['curl_followlocation'],
       CURLOPT_PROXY          => $this->config['curl_proxy'],

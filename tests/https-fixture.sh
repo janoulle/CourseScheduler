@@ -27,6 +27,8 @@ foreach ([9443, 9080] as $port) {
 }'
 php tests/php-download.php untrusted
 php -d "curl.cainfo=$TLS_FIXTURE_DIR/cert.pem" tests/php-download.php trusted
+php tests/php-oauth-transport.php untrusted
+php -d "curl.cainfo=$TLS_FIXTURE_DIR/cert.pem" tests/php-oauth-transport.php trusted
 php -r '
 foreach (["grabcsvfiles.php", "generateautocomplete.php", "loadcsvtodatabase.php"] as $file) {
   $curl = curl_init("http://127.0.0.1:9080/automations/" . $file);
