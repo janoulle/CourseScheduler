@@ -367,6 +367,7 @@ function drawTable(){
             fontFamily: 'sans-serif'
         });
         time.set('selectable',false);
+        if (time.getScaledWidth() > CELL_WIDTH - 20) time.scaleToWidth(CELL_WIDTH - 20);
 		x += CELL_WIDTH;
 		ctx.add(time);
 	} 

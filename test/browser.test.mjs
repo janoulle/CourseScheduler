@@ -60,7 +60,8 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
     assert.equal(rectangle.data.originX,'left');assert.equal(rectangle.data.originY,'top');
     assert.equal(rectangle.left,130);assert.ok(rectangle.top>30);assert.equal(rectangle.height,48);
     assert.ok(rectangle.image.startsWith('data:image/png;base64,iVBOR'));
-    assert.ok(await page.evaluate(()=>ctx.getObjects().filter(object=>daysOfWeek.includes(object.text)).every(object=>object.width <= CELL_WIDTH-15)),'Day headings fit inside their columns');
+    console.log(JSON.stringify(await page.evaluate(()=>ctx.getObjects().filter(object=>daysOfWeek.includes(object.text)).map(object=>({text:object.text,font:object.fontFamily,size:object.fontSize,width:object.width,scaledWidth:object.getScaledWidth(),cell:CELL_WIDTH})))));
+    assert.ok(await page.evaluate(()=>ctx.getObjects().filter(object=>daysOfWeek.includes(object.text)).every(object=>object.getScaledWidth() <= CELL_WIDTH-15)),'Day headings fit inside their columns');
     const box=await page.locator('canvas.upper-canvas').boundingBox();
     const x=box.x+rectangle.left+rectangle.width/2,y=box.y+rectangle.top+rectangle.height/2;
     await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+25,y+25,{steps:8});await page.mouse.up();
@@ -86,6 +87,9 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    await page.locator('#loginModal').waitFor({state:'hidden'});
    await page.locator('#Available').hover();
    await page.locator('.popover').waitFor({state:'visible'});
+   await page.waitForTimeout(400);
+   console.log(JSON.stringify(await page.locator('.popover').evaluateAll(nodes=>nodes.map(node=>({classes:node.className,opacity:getComputedStyle(node).opacity,display:getComputedStyle(node).display,box:node.getBoundingClientRect().toJSON()})))));
+   await page.screenshot({path:'test-results/'+layout+'-popover-observation.png',fullPage:true});
    await page.waitForFunction(()=>[...document.querySelectorAll('.popover')].some(node=>getComputedStyle(node).opacity==='1'));
    const popover=await page.locator('.popover').boundingBox();
    assert.ok(popover.x >= 0 && popover.x + popover.width <= viewport.width + 1,'Popover stays inside the viewport');
