@@ -60,3 +60,8 @@ Escape -> popover -> tour next/close. All external requests and WebSockets are
 blocked. Screenshots contain synthetic fixtures only. Browser plugin not
 available; hosted Playwright preserves the owner-host execution boundary.
 This does not test PHP, real course search, account access, storage or deployment.
+
+The rendered checks also found that the Tour button only initialized a tour
+whose default is not to start. The caller now uses the plugin's existing
+restart API after initialization. Repeated starts reuse the existing tips.
+The shared-schedule canvas remains read-only; only the editor permits dragging.

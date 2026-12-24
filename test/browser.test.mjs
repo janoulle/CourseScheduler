@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
 import { firefox } from 'playwright';
-const root = resolve('.'), origin = 'http://synthetic.invalid';
+const root = resolve('.'), origin = 'https://synthetic.invalid';
 const mime = {'.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const sample = { coursePrefix:'TEST',courseNumber:'100',courseName:'Synthetic course',callNumber:10001,lecturer:'Fixture teacher',buildingNumber:1,roomNumber:'1',meetings:{M:'0900A-1000A'} };
 const scripts = names => names.map(name => '<script src="/assets/js/' + name + '"></script>').join('');
@@ -21,7 +21,7 @@ async function fixture(kind,consumer) {
   const tour = index.match(/<ol id="chooseID"[\s\S]*?<\/ol>/)[0];
   const checkbox = index.match(/<input[^>]*id="Available"[^>]*>/)[0];
   const start = index.match(/function startTour\(\)[\s\S]*?\n\s*}/)[0];
-  body = '<main class="container" style="padding:24px"><h1>Schedule controls</h1><button class="navbar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#fixtureNav">Menu</button><nav id="fixtureNav" class="collapse"><a href="#loginModal" data-bs-toggle="modal" id="openLogin">Log In</a></nav><p>' + checkbox + '<label for="Available">Available sections</label></p><p id="infoMessage">Synthetic semester</p><div id="changeSemesterDiv">Semester selector</div><input id="courseEntry" aria-label="Course"><button id="manualEntry">Go</button><button id="startTour" onclick="startTour()">Tour</button>' + tour + '</main>' + dialogs;
+  body = '<main class="container" style="padding:24px"><h1>Schedule controls</h1><button class="btn btn-default" id="fixtureMenu" type="button" data-bs-toggle="collapse" data-bs-target="#fixtureNav">Menu</button><nav id="fixtureNav" class="collapse"><a href="#loginModal" data-bs-toggle="modal" id="openLogin">Log In</a></nav><p>' + checkbox + '<label for="Available">Available sections</label></p><p id="infoMessage">Synthetic semester</p><div id="changeSemesterDiv">Semester selector</div><input id="courseEntry" aria-label="Course"><button id="manualEntry">Go</button><button id="startTour" onclick="startTour()">Tour</button>' + tour + '</main>' + dialogs;
   code = scripts(['jquery-3.8.0.min.js','bootstrap-5.3.9.bundle.min.js','jquery.joyride-2.1.js']) + '<script>' + start + ';$(function(){ $("#Available").popover(); });</script>';
  }
  return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title>' + styles + '</head><body>' + body + code + '</body></html>';
@@ -64,13 +64,16 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
     const x=box.x+rectangle.left+rectangle.width/2,y=box.y+rectangle.top+rectangle.height/2;
     await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+25,y+25,{steps:8});await page.mouse.up();
     const moved=await page.evaluate(()=>ctx.getObjects().find(object=>object.constructor.type==='sectionRectangle').left);
-    assert.ok(moved>rectangle.left+10,'A real pointer drag moves the rectangle');
+    if (consumer === 'share.js') {
+     assert.equal(rectangle.data.selectable,false);
+     assert.equal(moved,rectangle.left,'A shared schedule stays read-only after a pointer drag');
+    } else assert.ok(moved>rectangle.left+10,'A real pointer drag moves the editable rectangle');
     await page.screenshot({path:'test-results/'+layout+'-'+consumer+'.png',fullPage:true});
    });
   }
   await t.test('production dialog tabs, popover, collapse and guided tour',async()=>{
    await page.goto(origin+'/fixture?kind=widgets');
-   await page.locator('.navbar-toggle').click();
+   await page.locator('#fixtureMenu').click();
    await page.locator('#openLogin').waitFor({state:'visible'});
    await page.locator('#openLogin').click();
    await page.waitForFunction(()=>document.activeElement?.closest('#loginModal'));
@@ -91,6 +94,11 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    assert.ok((await page.locator('.joyride-tip-guide:visible').innerText()).includes('Change the default semester'));
    await page.locator('.joyride-close-tip:visible').click();
    await page.locator('.joyride-tip-guide:visible').waitFor({state:'hidden'});
+   const tips = await page.locator('.joyride-tip-guide').count();
+   await page.locator('#startTour').click();
+   await page.locator('.joyride-tip-guide:visible').waitFor();
+   assert.equal(await page.locator('.joyride-tip-guide').count(),tips,'Restart reuses the existing tour');
+   await page.locator('.joyride-close-tip:visible').click();
   });
   assert.deepEqual(errors,[]);assert.deepEqual(warnings,[]);assert.deepEqual(blocked,[]);
  });

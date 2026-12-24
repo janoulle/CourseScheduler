@@ -223,6 +223,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         <script type="text/javascript">            
             function startTour(){
                 $("#chooseID").joyride({ });
+                $("#chooseID").joyride("restart");
             }
         </script>
 	</head>
