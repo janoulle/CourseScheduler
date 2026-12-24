@@ -14,13 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      PHP_IMAGE: php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d
       COMPOSER_IMAGE: composer:latest@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Prepare the public package lock candidate without plugins or scripts
+      - name: Install the committed public package lock without plugins or scripts
         run: |
           set -euo pipefail
           docker pull "$COMPOSER_IMAGE"
@@ -31,13 +30,7 @@ jobs:
           docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/app:rw" -v "$RUNNER_TEMP/composer.phar:/composer.phar:ro" -w /app local/php-library-validation \
-            php /composer.phar update --no-plugins --no-scripts --no-interaction --no-audit --prefer-dist
-      - name: Preserve the reviewed lock candidate
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: composer-lock-candidate
-          path: composer.lock
-          if-no-files-found: error
+            php /composer.phar install --no-plugins --no-scripts --no-interaction --prefer-dist
       - name: Check actual mail and CAPTCHA libraries without network access
         id: source
         continue-on-error: true
@@ -47,6 +40,6 @@ jobs:
             --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/source:ro" -w /source local/php-library-validation \
             sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php'
-      - name: Require the isolated mailer scenarios to pass
+      - name: Require both isolated PHP library scenarios to pass
         if: always()
         run: test '${{ steps.source.outcome }}' = success
