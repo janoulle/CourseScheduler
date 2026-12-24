@@ -22,11 +22,7 @@ jobs:
       - run: test "$(node --version)" = "v$(cat .nvmrc)"
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build:controls
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: updated-component-style-candidate
-          path: assets/css/bootstrap-controls.css
-      - run: git diff --exit-code -- assets/css/bootstrap-controls.css
+      - run: git diff --quiet -- assets/css/bootstrap-controls.css
       - run: npm run check:vendor
       - name: Check changed browser source syntax
         run: |

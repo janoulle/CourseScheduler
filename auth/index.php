@@ -110,10 +110,10 @@ function request_token($tmhOAuth) {
     }
 
     // store the params into the session so they are there when we come back after the redirect
-    
+
     $_SESSION['oauth'] = $tmhOAuth->extract_params($tmhOAuth->response['response']);
     $session->twitter_oauth = $_SESSION['oauth'];
- 
+
     // check the callback has been confirmed
     if ($_SESSION['oauth']['oauth_callback_confirmed'] !== 'true') {
         $results['errorMessage'] =  fail('The callback was not confirmed by Twitter so we cannot continue.');
@@ -166,7 +166,7 @@ function access_token($tmhOAuth) {
     }else{
         $results['errorMessage'] = fail("There was an error receiving a response from Twitter.",$tmhOAuth->response['response']);
     }
-    
+
     return $results;
 }
 
@@ -227,7 +227,7 @@ if (!isset($params['oauth_token'])) {
 
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
 		<script src="../assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
-        
+
         <!-- Include all compiled plugins (below), or include individual files as needed -->
 		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>
     </head>
@@ -290,6 +290,6 @@ if (!isset($params['oauth_token'])) {
 
 		</div><!--/.container-->
     <?php require_once("../includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>

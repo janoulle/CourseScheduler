@@ -4,7 +4,7 @@ require_once dirname(__FILE__) . '/classes/helpers/UserHelper.php';
 require_once dirname(__FILE__) . '/../../creds/dhpath.inc';
 require_once 'classes/helpers/session.php';
 $session = new Session();
-         
+
 $result = array();
 $validToken = "";
 $isValidToken = false;
@@ -201,7 +201,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 		<div class="container">
             <div class="row" style="margin-top:25px;">
                 <div class="col-xs-12 col-md-8" id="confirmEmailDiv">     
-                    
+
                     <?php  if ($isValidToken) { ?>
                         <div class="alert alert-danger" id="confirmEmailError" style="display:none"></div>
                         <div class="alert alert-success" id="confirmEmailSuccess" style="display:none"></div>
@@ -236,7 +236,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>
 

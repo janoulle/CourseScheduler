@@ -66,14 +66,14 @@ if ($user){
 	//get latest schedule
 	$sched = $session->schedule;
 	$sectionListingsJSON = $session->courseSectionsJSON;	
-    
+
     if (strcmp($user->getUserid(), $session->userid) != 0){
         echo "Mismatched user ids found. Uh oh";
     }
 }
 
 //print_r($session->defaultSchedule);
-	
+
 if (!isset($sched)){
 	$sched = "{}";
 }
@@ -109,7 +109,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
         <meta name="robots" content="noindex">
 
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		
+
 		<script type="text/javascript">
 			<?php
 				try{
@@ -122,7 +122,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 			?>
 			var schedule = null;
 		</script>
-		
+
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
 		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
@@ -149,7 +149,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 		<script src="assets/js/schedule.js" type="text/javascript"></script>
 		<!--JS related to the signup/login functions -->
 		<script src="assets/js/register.js" type="text/javascript"></script>
-        
+
 	</head>
 	<body>
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
@@ -239,7 +239,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
                             <?php 
                                 echo "<input type=\"hidden\" id=\"scheduleID\" name=\"scheduleID\" value=\"" . $sIDselected. "\" />"; 
                             ?>
-                            
+
                             <!-- For now, prevent user from changing the short name. instead display what they have already-->
                             <?php if ($currentSchedule->isSaved()) { ?>
                                     <div class="form-group">
@@ -264,7 +264,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
                             <?php } ?>
 						</form>                    
                     </div>
-                    
+
                     <div class="col-xs-12 col-md-8" id="canvasDiv">
                         <canvas id="scheduleCanvas" width="780" height="750">
                         </canvas>
@@ -274,7 +274,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
                 <?php } else { ?>
                     <p id="infoMessage" class="alert alert-info">Please visit <a href="http://apps.janeullah.com/coursepicker" title="Course Picker">Course Picker</a> to create an account in order to save your created schedule. If you have already created an account, please login to <a href="http://apps.janeullah.com/coursepicker" title="UGA Course Picker">Course Picker</a>.</p>
                 <?php } ?>
-                
+
 			</div><!--/row-->
 
 
@@ -287,6 +287,6 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>

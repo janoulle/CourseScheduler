@@ -54,7 +54,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 						<li><a href="./howto.php" id="howto">How To</a></li>
 					</ul>
 					<ul id="social" class="nav navbar-nav navbar-right">
-						
+
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ ?>
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
@@ -85,7 +85,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
                             <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>
                             <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
-						
+
 					</ul>					  
 				</div><!-- /.nav-collapse -->
 			</div><!-- /.container -->
@@ -140,7 +140,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>
 

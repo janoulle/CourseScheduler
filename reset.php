@@ -4,7 +4,7 @@ require_once dirname(__FILE__) . '/classes/helpers/UserHelper.php';
 require_once dirname(__FILE__) . '/../../creds/dhpath.inc';
 require_once 'classes/helpers/session.php';
 $session = new Session();
-         
+
 $result = array();
 $validToken = "";
 $isValidToken = false;
@@ -178,7 +178,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                     } 
                     return false;
                 });
-                
+
                 /**
                 Collect new password                
                 */
@@ -253,7 +253,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 		<div class="container">
             <div class="row" style="margin-top:25px;">
                 <div class="col-xs-12 col-md-8" id="confirmEmailDiv">     
-                    
+
                     <?php  if ($isValidToken) { ?>
                         <div class="alert alert-danger" id="errorMessage" style="display:none"></div>
                         <div class="alert alert-success" id="successMessage" style="display:none"></div>
@@ -271,7 +271,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                             <button type="submit" class="btn btn-primary">Submit</button>
                             <button type="button" class="btn btn-default">Clear</button> 
                         </form>                         
-                        
+
 
                         <form style="display:none;" id="resetPasswordForm" name="resetPasswordForm" class="form-signin" role="form" method="post" action="classes/controllers/authcontroller.php"  >
                             <div class="form-group">
@@ -286,7 +286,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                             <button type="submit" class="btn btn-primary">Submit</button>
                             <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
                         </form>  
-                            
+
                         <?php if (isset($session->resetRequestValidated) && $session->resetRequestValidated){ ?>
                         <?php } ?>  
                     <?php } else { ?>  
@@ -306,7 +306,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>
 

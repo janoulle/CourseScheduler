@@ -114,13 +114,13 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<meta name="twitter:creator" content="<?php echo $creator; ?>">
 		<meta name="twitter:description" content="<?php echo $ogdesc;?>">
 		<meta name="twitter:image:src" content="<?php echo $ogimg;?>">
-		
+
 		<meta itemprop="name" content="<?php echo $ogtitle; ?>">
 		<meta itemprop="description" content="<?php echo $ogdesc;?>">
 		<meta itemprop="image" content="<?php echo $ogimg; ?>">
 
 		<script type="text/javascript">
-           
+
 			<?php
 				try{
 					echo "var sched = '". $sched . "';";
@@ -201,7 +201,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                 } 
             });
         </script>         
-        
+
         <!--http://jeffpickhardt.com/guiders/ -->
 		<script src="assets/js/jquery.joyride-2.1.js" type="text/javascript"></script>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
@@ -219,7 +219,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<script src="assets/js/register.js" type="text/javascript"></script>
         <!-- Pamela Fox's lscache library https://github.com/pamelafox/lscache-->
 		<script src="assets/js/lscache.min.js" type="text/javascript"></script>
-   
+
         <script type="text/javascript">            
             function startTour(){
                 $("#chooseID").joyride({ });
@@ -277,7 +277,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                             <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>
                             <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
-						
+
 					</ul>				  
 				</div><!-- /.nav-collapse -->
 			</div><!-- /.container -->
@@ -294,7 +294,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                         <p id="errorMessage" class="alert alert-danger" style="display:none;"></p>
                         <p id="message" class="alert alert-info" style="display:none;"></p>
 					</div>			
-				
+
 					<div class="sidebar" id="changeSemesterDiv">
 						<span class="intro">Change Semester/Campus:</span><br/>
 						<form id="semesterSelectionForm" name="semesterSelectionForm" method="post" action="index.php">
@@ -318,7 +318,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                             $('#semesterSelection').val(<?php echo "'" . $semesterSelected . "'";?>);
                         </script>
 					</div>
-					
+
 					<div id="searchBox" class="sidebar">
 						<span class="intro">Search: </span><br/>		
 						<input id="jsonURL" name="jsonURL" type="hidden" value="<?php echo $jsonURL;?>" />
@@ -337,7 +337,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                         </div>    
                         <button type="button" id="filterListings" class="btn btn-xs btn-primary" >Filter Results</button>
 					</div>
-                    
+
                     <div class="sidebar" id="sectionsFound">
 
 					</div>
@@ -393,14 +393,14 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                                     });
                                 }
 							});  
-                            
+
                             //Listen for the user's input
                             $('#manualEntry').on('click',function(){
                                 getSections();
                             });
-                                                     
+
 						});
-                        
+
                         /**
                         Workaround for when the user doesn't choose an option from
                         the typehead suggestions.
@@ -499,6 +499,6 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </li>
     </ol>    
     <?php require_once("includes/dialogs.inc") ?>	
-    
+
   </body>
 </html>
