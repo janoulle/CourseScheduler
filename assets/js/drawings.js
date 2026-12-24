@@ -116,7 +116,7 @@ function filterListings(){
     $('body').css('cursor', 'wait');
     $.ajax({
     	type: "POST",
-        url: 'http://apps.janeullah.com/coursepicker/classes/controllers/coursecontroller.php',
+        url: 'https://apps.janeullah.com/coursepicker/classes/controllers/coursecontroller.php',
         data: { action : "filterSections", available: av, full : full, cancelled : can},
         dataType: "json"
     })
@@ -129,7 +129,7 @@ function filterListings(){
     })
     .fail(function(msg){
         $('body').css('cursor', 'auto');
-        $('#errorMessage').empty().append(msg.responseText).show();
+        $('#errorMessage').empty().text(msg.responseText).show();
         $('#message').empty().hide();
         console.log(msg.responseText);
     });
@@ -213,7 +213,7 @@ function addSection(callNumber){
     ga('send', 'event', 'Add Section', 'User clicked', 'addSection', callNumber);
 	$.ajax({
 		type: "POST",
-        url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+        url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
         data: { action : "addSection", addSectionCallNumber : callNumber},
         dataType: "json"
     })
@@ -236,7 +236,7 @@ function addSection(callNumber){
 	})
     .fail(function(msg){
         $('body').css('cursor', 'auto');
-        $('#errorMessage').html("").append(msg.responseText).show();
+        $('#errorMessage').html("").text(msg.responseText).show();
         $('#message').html("").hide();
         console.log(msg.responseText);
     });
@@ -286,7 +286,7 @@ function removeSection(callNumber){
         }
 	})
   	.fail(function(msg){
-  		$('#errorMessage').html("").append(msg.responseText).show();
+  		$('#errorMessage').html("").text(msg.responseText).show();
   		$('#message').html("").hide();
 		console.log("Error: " + msg.responseText);
 	});

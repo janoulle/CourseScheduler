@@ -19,7 +19,7 @@ $(function(){
 		$('body').css('cursor', 'wait');
 		$.ajax({
 			type: "POST",
-			url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+			url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
 			data: { action : "switchSchedule", scheduleID : scheduleSelectedID, optionChosen : optionText},
 			dataType: "json"
 		})
@@ -40,7 +40,7 @@ $(function(){
 		.fail(function(msg){
 			$('body').css('cursor', 'auto');
             $('#saveScheduleSuccess').html("").hide();
-            $('#saveScheduleError').html("").append(msg.responseText).show();
+            $('#saveScheduleError').html("").text(msg.responseText).show();
 			console.log(msg.responseText);
 		});	
 	});
@@ -51,7 +51,7 @@ $(function(){
         ga('send', 'event','User tweeted png', 'username',$('#status').val());
         $.ajax({
             type: "POST",
-            url: 'http://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
+            url: 'https://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
             data: $(this).serialize(),
             dataType: "json"
         })
@@ -88,7 +88,7 @@ $(function(){
         ga('send', 'event','User tweeted link', 'username',$('#status').val());
         $.ajax({
             type: "POST",
-            url: 'http://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
+            url: 'https://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
             data: $(this).serialize(),
             dataType: "json"
         })
@@ -138,7 +138,7 @@ $(function(){
             $('body').css('cursor', 'wait');
             $.ajax({
                 type: "POST",
-                url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+                url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
                 data: $(this).serialize(),
                 dataType: "json"
             })
@@ -158,7 +158,7 @@ $(function(){
             })
             .fail(function(msg){
                 $('body').css('cursor', 'auto');
-                $('#saveScheduleError').append(msg.responseText).show();
+                $('#saveScheduleError').text(msg.responseText).show();
                 $('#saveScheduleSuccess').html("").hide();
                 console.log(msg.responseText);
             });	
@@ -179,7 +179,7 @@ function updateSchedule(){
     $('body').css('cursor', 'wait');
     $.ajax({
         type: "POST",
-        url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+        url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
         data: { action:"updateSchedule",scheduleID : selectedScheduleID, savedShortName: shortName},
         dataType: "json"
     })
@@ -200,7 +200,7 @@ function updateSchedule(){
     })
     .fail(function(msg){
         $('body').css('cursor', 'auto');
-        $('#saveScheduleError').append(msg.responseText).show();
+        $('#saveScheduleError').text(msg.responseText).show();
         $('#saveScheduleSuccess').html("").hide();
         console.log(msg.responseText);
     });	
@@ -221,7 +221,7 @@ function grabImage(){
             $('body').css('cursor', 'wait');
             $.ajax({
                 type: "POST",
-                url: 'http://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
+                url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
                 data: { action : "downloadSchedule", dataUrl : imgUrl}
             })
             .done(function(msg){
@@ -230,8 +230,8 @@ function grabImage(){
                 var msgObj = JSON.parse(msg);
                 imgToken = msgObj.imgToken;
                 if (msgObj.imgToken.length > 0){
-                    //Should be a url to http://apps.janeullah.com/coursepicker/assets/schedules/schedule_autogenid.png
-                    var imgUrl = "http://apps.janeullah.com/coursepicker/assets/schedules/schedule_" + msgObj.imgToken + ".png";
+                    //Should be a url to https://apps.janeullah.com/coursepicker/assets/schedules/schedule_autogenid.png
+                    var imgUrl = "https://apps.janeullah.com/coursepicker/assets/schedules/schedule_" + msgObj.imgToken + ".png";
                     $('#canvasImage').html("").append("Click <a href=\"" + imgUrl + "\" title=\"Click to view image or right-click to save link as.\">this link</a> to load your schedule as a .png file or right-click <a href=\"" + imgUrl + "\" title=\"Click to view image or right-click to save link as.\">the link</a> and choose \"Save Link As\".");
                     $('#errorMessage').html("").hide();
                 }else{

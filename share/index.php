@@ -113,6 +113,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<!-- Bootstrap -->
 		<link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+		<link href="../assets/css/bootstrap-controls.css" rel="stylesheet">
 		<link href="../assets/css/picker.css" rel="stylesheet">
 		<link href="../assets/css/signin.css" rel="stylesheet">
         <style type="text/css">
@@ -192,12 +193,9 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </style>
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		<!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-		  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-		<![endif]-->
+		
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="https://code.jquery.com/jquery-1.10.2.min.js" type="text/javascript"></script>
+		<script src="../assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
         <!--<script type="text/javascript">
             var node = document.createElement('script');
             node.type = 'text/javascript';
@@ -208,8 +206,9 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </script>-->
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
         <?php if ($defaultSchedule && $defaultSchedule instanceOf UserSchedule) { ?> 	
-            <script src="http://cdnjs.cloudflare.com/ajax/libs/fabric.js/1.4.0/fabric.min.js" type="text/javascript"></script>  
-            <script src="../assets/js/share.js" type="text/javascript"></script>
+            <script src="../assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>  
+            <script src="../assets/js/section-rectangle.js"></script>
+		<script src="../assets/js/share.js" type="text/javascript"></script>
             <script src="../assets/js/schedule.js" type="text/javascript"></script>
             <!-- Pamela Fox's lscache library https://github.com/pamelafox/lscache-->
             <script src="../assets/js/lscache.min.js" type="text/javascript"></script>
@@ -251,7 +250,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                 } 
             </script>
         <?php } ?>
-		<script src="../assets/js/bootstrap.min.js" type="text/javascript"></script>	
+		<script src="../assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
 		<!--JS related to the signup/login functions -->
 		<script src="../assets/js/register.js" type="text/javascript"></script>
 	</head>
@@ -259,7 +258,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
 			<div class="container">
 				<div class="navbar-header"> 
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+					<button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
 						<span class="sr-only">Toggle navigation</span>
 						<span class="icon-bar"></span>
 						<span class="icon-bar"></span>
@@ -272,13 +271,13 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 						<li class="active"><a href="./">Home</a></li>
 						<li><a href="../about.php" id="about" title="Learn about Course Picker.">About</a></li>
 						<li><a href="../howto.php" id="howto" title="Learn the basics of using Course Picker.">How To</a></li>
-                        <li><a id="downloadSchedule" href="#pngModal" data-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
+                        <li><a id="downloadSchedule" href="#pngModal" data-bs-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
                     </ul>
 					<ul id="social" class="nav navbar-nav navbar-right">
 						<!-- If session exists and user is logged in-->
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ 
 							$submenu = "<li class=\"dropdown gravatar\">";
-							$submenu .= "<a id=\"menuLi\" href=\"#\" class=\"dropdown-toggle\" data-toggle=\"dropdown\">";
+							$submenu .= "<a id=\"menuLi\" href=\"#\" class=\"dropdown-toggle\" data-bs-toggle=\"dropdown\">";
 							$submenu .= "<img id=\"gravatarImg\" class=\"gravatar\" src=\"" . $session->gravatar_url . "\" alt=\"Gravatar image for " . $session->username;
 							$submenu .= "\"  title=\"Gravatar image for " . $session->username . "\"/><b class=\"caret\" style=\"float:right;\"></b></a>";
 							$submenu .= "<ul id=\"menuDropdown\" class=\"dropdown-menu\">"
@@ -289,8 +288,8 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 										."</li>";
 							echo $submenu;
 						} else {
-							echo "<li id=\"signupLi\"><a id=\"signup\" data-toggle=\"modal\" href=\"#signupModal\">Sign Up</a></li>";						
-							echo "<li id=\"loginLi\"><a id=\"login\" data-toggle=\"modal\" href=\"#loginModal\">Log In</a></li>";
+							echo "<li id=\"signupLi\"><a id=\"signup\" data-bs-toggle=\"modal\" href=\"#signupModal\">Sign Up</a></li>";						
+							echo "<li id=\"loginLi\"><a id=\"login\" data-bs-toggle=\"modal\" href=\"#loginModal\">Log In</a></li>";
 						} ?>
 						
 					</ul>				  

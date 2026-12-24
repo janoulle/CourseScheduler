@@ -1,7 +1,7 @@
 function logout() {
 	$.ajax({
 		type : "POST",
-		url : 'http://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
+		url : 'https://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
 		data : {
 			action : "logout"
 		},
@@ -24,7 +24,7 @@ $(function(){
 		e.preventDefault();
 		$.ajax({
 			type: "POST",
-			url: 'http://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
+			url: 'https://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
 			data: $(this).serialize(),
 			dataType: "json"
 		})
@@ -52,7 +52,7 @@ $(function(){
 		})
 		.fail(function(msg){
 			$('body').css('cursor', 'auto');
-			$('#signupError').empty().append(msg.responseText).show();
+			$('#signupError').empty().text(msg.responseText).show();
 			$('#signupSuccess').empty().hide();
 			console.log(msg.responseText);
 		})
@@ -68,7 +68,7 @@ $(function(){
 		e.preventDefault();
 		$.ajax({
 			type: "POST",
-			url: 'http://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
+			url: 'https://apps.janeullah.com/coursepicker/classes/controllers/usercontroller.php',
 			data: $(this).serialize(),
 			dataType: "json"
 		})
@@ -96,7 +96,7 @@ $(function(){
 		})
 		.fail(function(msg){
 			$('body').css('cursor', 'auto');
-			$('#loginError').empty().append(msg.responseText).show();
+			$('#loginError').empty().text(msg.responseText).show();
 			$('#loginSuccess').empty().hide();
 			console.log(msg.responseText);
 		});
@@ -109,7 +109,7 @@ $(function(){
 		e.preventDefault();
 		$.ajax({
 			type: "POST",
-			url: 'http://apps.janeullah.com/coursepicker/classes/controllers/authcontroller.php',
+			url: 'https://apps.janeullah.com/coursepicker/classes/controllers/authcontroller.php',
 			data: $(this).serialize(),
 			dataType: "json"
 		})
@@ -137,7 +137,7 @@ $(function(){
 		})
 		.fail(function(msg){
 			$('body').css('cursor', 'auto');
-			$('#forgotPwdError').empty().append(msg.responseText).show();
+			$('#forgotPwdError').empty().text(msg.responseText).show();
 			$('#forgotPwdSuccess').empty().hide();
 			console.log(msg.responseText);
 		});

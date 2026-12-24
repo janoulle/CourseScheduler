@@ -18,20 +18,18 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/signin.css" rel="stylesheet">
 
 
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		<!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-		  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-		<![endif]-->
+		
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="https://code.jquery.com/jquery-1.10.2.min.js" type="text/javascript"></script>
+		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
-		<script src="assets/js/bootstrap.min.js" type="text/javascript"></script>	
+		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
 		<!--JS handling saving, sharing, downloading schedules -->
 		<script src="assets/js/schedule.js" type="text/javascript"></script>
 		<!--JS related to the signup/login functions -->
@@ -41,7 +39,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
 			<div class="container">
 				<div class="navbar-header">
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+					<button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
 						<span class="sr-only">Toggle navigation</span>
 						<span class="icon-bar"></span>
 						<span class="icon-bar"></span>
@@ -60,32 +58,32 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ ?>
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="gravatarImg" class="gravatar" src="<?php echo $session->gravatar_url; ?>" alt="Gravatar image for <?php echo $session->username; ?>"/>
                                     <b class="caret" style="float:right;"></b>
                                 </a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome,  <?php echo $session->screen_name; ?></li>
                                     <li id="saveScheduleLi"><a href="http://apps.janeullah.com/coursepicker/saveschedule.php" title="Click to save your created schedules.">Save Schedule</a></li>
-									<li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
+									<li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
 									<li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
 								</ul>
 							</li>
 						<?php } elseif (isset($session->oauth_object)){ ?>
                             <!-- If user only signs in with twitter-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="avatarImg" class="gravatar" src="http://apps.janeullah.com/coursepicker/assets/img/mm.png" alt="Default image for <?php echo $session->screen_name; ?>"  title="Avatar for <?php echo $session->screen_name; ?>"/>
                                     <b class="caret" style="float:right;"></b></a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome, <?php echo $session->screen_name; ?></li>
-                                    <li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
+                                    <li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
                                     <li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
                                 </ul>
                             </li>
                         <?php } else { ?>
-                            <li id="signupLi"><a id="signup" data-toggle="modal" href="#signupModal">Sign Up</a></li>						
-                            <li id="loginLi"><a id="login" data-toggle="modal" href="#loginModal">Log In</a></li>
+                            <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>						
+                            <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
 						
 					</ul>					  

@@ -125,6 +125,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 		
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/signin.css" rel="stylesheet">
 		<!--<link href="assets/css/alertify.core.css" rel="stylesheet">
@@ -134,18 +135,16 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		<!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-		  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-		<![endif]-->
+		
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="https://code.jquery.com/jquery-1.10.2.min.js" type="text/javascript"></script>	
+		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>	
         <?php if ($user && $schedule) { ?> 	
-            <script src="http://cdnjs.cloudflare.com/ajax/libs/fabric.js/1.4.0/fabric.min.js" type="text/javascript"></script>  
-            <script src="assets/js/coursepicker.js" type="text/javascript"></script>
+            <script src="assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>  
+            <script src="assets/js/section-rectangle.js"></script>
+		<script src="assets/js/coursepicker.js" type="text/javascript"></script>
         <?php } ?>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
-		<script src="assets/js/bootstrap.min.js" type="text/javascript"></script>	
+		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
 		<!--JS handling saving, sharing, downloading schedules -->
 		<script src="assets/js/schedule.js" type="text/javascript"></script>
 		<!--JS related to the signup/login functions -->
@@ -156,7 +155,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
 			<div class="container">
 				<div class="navbar-header">
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+					<button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
 						<span class="sr-only">Toggle navigation</span>
 						<span class="icon-bar"></span>
 						<span class="icon-bar"></span>
@@ -169,39 +168,39 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 						<li class="active"><a href="./">Home</a></li>
 						<li><a href="./about.php" title="Learn about Course Picker.">About</a></li>
 						<li><a href="./howto.php" title="Learn the basics of using Course Picker.">How To</a></li>
-                        <li><a id="downloadSchedule" href="#pngModal" data-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
+                        <li><a id="downloadSchedule" href="#pngModal" data-bs-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
                         <li><a style="cursor:pointer;" id="tourTrigger" title="Click to start a guided tour of CoursePicker">Tour</a></li>
 					</ul>
 					<ul id="social" class="nav navbar-nav navbar-right">
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ ?>
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="gravatarImg" class="gravatar" src="<?php echo $session->gravatar_url; ?>" alt="Gravatar image for <?php echo $session->username; ?>"/>
                                     <b class="caret" style="float:right;"></b>
                                 </a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome,  <?php echo $session->screen_name; ?></li>
                                     <li id="saveScheduleLi"><a href="./saveschedule.php" title="Click to save your created schedules.">Save Schedule</a></li>
-									<li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
+									<li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
 									<li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
 								</ul>
 							</li>
 						<?php } elseif (isset($session->oauth_object)){ ?>
                             <!-- If user only signs in with twitter-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="avatarImg" class="gravatar" src="./assets/img/mm.png" alt="Default image for <?php echo $session->screen_name; ?>"  title="Avatar for <?php echo $session->screen_name; ?>"/>
                                     <b class="caret" style="float:right;"></b></a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome, <?php echo $session->screen_name; ?></li>
-                                    <li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
+                                    <li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
                                     <li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
                                 </ul>
                             </li>
                         <?php } else { ?>
-                            <li id="signupLi"><a id="signup" data-toggle="modal" href="#signupModal">Sign Up</a></li>						
-                            <li id="loginLi"><a id="login" data-toggle="modal" href="#loginModal">Log In</a></li>
+                            <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>						
+                            <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
 					</ul>				  
 				</div><!-- /.nav-collapse -->
@@ -233,7 +232,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
                                     $('#selectedSchedule').val(value);
                                 </script>
 							</div>
-							<a style="display:none;" id="popoverOption" class="btn" href="#" data-content="Popup with option trigger" rel="popover" data-placement="bottom" data-original-title="Popover test">Popup with option trigger</a>
+							<a style="display:none;" id="popoverOption" class="btn" href="#" data-bs-content="Popup with option trigger" rel="popover" data-bs-placement="bottom" data-bs-title="Popover test">Popup with option trigger</a>
 							<div class="alert alert-danger" id="saveScheduleError" style="display:none"></div>
 							<div class="alert alert-success" id="saveScheduleSuccess" style="display:none"></div>
                             <!-- Setting the hidden input field used for error checking-->

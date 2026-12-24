@@ -1,0 +1,41 @@
+# CourseScheduler
+
+This historical PHP application builds and shares course schedules. The security
+work updates its browser dependencies in source. It does not restore the legacy
+backend or deploy the application.
+
+## Browser security and compatibility
+
+Use Node 26.15.1 and npm 11.21.3 on a disposable runner. The browser libraries
+are jQuery 3.8.0, Bootstrap 5.3.9 and Fabric 7.4.0, all MIT licensed. The older
+Fabric 5.5.2 branch was considered, but current advisories affect it. The patched
+7.4.0 browser distribution is verified against its public npm tarball integrity.
+Its browser-only inventory is recorded in a standard CycloneDX bill of materials.
+Node-only optional Canvas/JSDOM packages are not installed or used by this app.
+
+The old page layout stylesheet stays in place. Bootstrap's own supported Sass
+partials supply the updated dialog, dropdown and popover styles. Control data
+attributes use the current Bootstrap API. Fabric custom rectangles use standard
+ES classes. Explicit left/top origins preserve the old schedule coordinates.
+The two former copies of the rectangle implementation now share one source.
+
+Sources checked before these choices:
+- [Bootstrap migration](https://getbootstrap.com/docs/5.3/migration/) and
+  [supported Sass partials](https://getbootstrap.com/docs/5.3/customize/sass/).
+- [Fabric 6 migration](https://fabricjs.com/docs/upgrading/upgrading-to-fabric-60/)
+  and [Fabric 7 migration](https://fabricjs.com/docs/upgrading/upgrading-to-fabric-70/).
+
+The tracked lock and generated component stylesheet must be checked after
+updates. Run `npm ci --ignore-scripts --no-audit --no-fund`,
+`npm run check:vendor`, and `npm run build:controls`; the stylesheet must not drift.
+All execution for this sweep occurs on disposable hosted runners. No real
+account, credential, schedule, PHP database or live API is used in validation.
+
+## Operational limits
+
+The historical apps.janeullah.com backend hostname is unavailable. Source-only
+checks do not establish server readiness, current PHP compatibility, provider
+authorization, authenticated workflows or deployment. Legacy PHP code and copied
+server libraries still require separate review. Existing source data and history
+are preserved. No deployment, DNS change, credential or service operation is
+included in this change.

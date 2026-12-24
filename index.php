@@ -135,6 +135,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/sections.css" rel="stylesheet">
 		<link href="assets/css/typeahead.js-bootstrap.css" rel="stylesheet">
@@ -159,12 +160,9 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 
 		<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 		<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-		<!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-		  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-		<![endif]-->
+		
 		<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-		<script src="https://code.jquery.com/jquery-1.10.2.min.js" type="text/javascript"></script>
+		<script src="assets/js/jquery-3.8.0.min.js" type="text/javascript"></script>
 		<!--http://stackoverflow.com/questions/2010892/storing-objects-in-html5-localstorage -->
         <script type="text/javascript">
             $(function(){
@@ -207,9 +205,10 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         <!--http://jeffpickhardt.com/guiders/ -->
 		<script src="assets/js/jquery.joyride-2.1.js" type="text/javascript"></script>
 		<!-- Include all compiled plugins (below), or include individual files as needed -->
-        <script src="http://cdnjs.cloudflare.com/ajax/libs/fabric.js/1.4.0/fabric.min.js" type="text/javascript"></script>  
+        <script src="assets/js/fabric-7.4.0.min.js" type="text/javascript"></script>  
+		<script src="assets/js/section-rectangle.js"></script>
 		<script src="assets/js/coursepicker.js" type="text/javascript"></script>
-		<script src="assets/js/bootstrap.min.js" type="text/javascript"></script>	
+		<script src="assets/js/bootstrap-5.3.9.bundle.min.js" type="text/javascript"></script>	
 		<script src="assets/js/hogan.min.js" type="text/javascript"></script>
 
 		<!--JS handling saving, sharing, downloading schedules -->
@@ -231,7 +230,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<div class="navbar navbar-fixed-top navbar-inverse" role="navigation">
 			<div class="container">
 				<div class="navbar-header">
-					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+					<button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
 						<span class="sr-only">Toggle navigation</span>
 						<span class="icon-bar"></span>
 						<span class="icon-bar"></span>
@@ -244,39 +243,39 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 						<li class="active"><a href="./">Home</a></li>
 						<li><a href="./about.php" id="about" title="Learn about Course Picker.">About</a></li>
 						<li><a href="./howto.php" id="howto" title="Learn the basics of using Course Picker.">How To</a></li>
-                        <li><a id="downloadSchedule" href="#pngModal" data-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
+                        <li><a id="downloadSchedule" href="#pngModal" data-bs-toggle="modal" title="Add at least 1 section to your schedule to use this feature.">Download</a></li>
                         <li><a onclick="startTour();" style="cursor:pointer;" id="tourTrigger" title="Click to start a guided tour of CoursePicker">Tour</a></li>
 					</ul>
 					<ul id="social" class="nav navbar-nav navbar-right">
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ ?>
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="gravatarImg" class="gravatar" src="<?php echo $session->gravatar_url; ?>" alt="Gravatar image for <?php echo $session->username; ?>"/>
                                     <b class="caret" style="float:right;"></b>
                                 </a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome,  <?php echo $session->screen_name; ?></li>
                                     <li id="saveScheduleLi"><a href="./saveschedule.php" title="Click to save your created schedules.">Save Schedule</a></li>
-									<li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
+									<li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
 									<li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
 								</ul>
 							</li>
 						<?php } elseif (isset($session->oauth_object)){ ?>
                             <!-- If user only signs in with twitter-->
 							<li class="dropdown gravatar">
-                                <a id="menuLi" href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                                     <img id="avatarImg" class="gravatar" src="./assets/img/mm.png" alt="Default image for <?php echo $session->screen_name; ?>"  title="Avatar for <?php echo $session->screen_name; ?>"/>
                                     <b class="caret" style="float:right;"></b></a>
                                 <ul id="menuDropdown" class="dropdown-menu">
                                     <li id="welcome">Welcome, <?php echo $session->screen_name; ?></li>
-                                    <li id="tweetScheduli"><a data-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
+                                    <li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
                                     <li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
                                 </ul>
                             </li>
                         <?php } else { ?>
-                            <li id="signupLi"><a id="signup" data-toggle="modal" href="#signupModal">Sign Up</a></li>						
-                            <li id="loginLi"><a id="login" data-toggle="modal" href="#loginModal">Log In</a></li>
+                            <li id="signupLi"><a id="signup" data-bs-toggle="modal" href="#signupModal">Sign Up</a></li>						
+                            <li id="loginLi"><a id="login" data-bs-toggle="modal" href="#loginModal">Log In</a></li>
                         <?php } ?>
 						
 					</ul>				  
@@ -330,11 +329,11 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 
 					<div id="controlCheckboxes" style="display:none;" class="checkboxes">
                         <div class="filterAvailability">
-                            <!-- data-content="Popup with option trigger" rel="popover" data-placement="bottom" data-original-title="Title" -->
-                            <!-- rel="popover" data-placement="right" data-toggle="popover" data-trigger="hover" data-content="Check this box to see available sections"-->
-                            <input checked type="checkbox" class="checkedElement" id="Available" name="Available" value="Available" rel="popover" data-placement="right" data-toggle="popover" data-trigger="hover" data-content="Check this box to see available sections"/><span id="AvailableSpan">Available</span><br/>
-                            <input checked type="checkbox" class="checkedElement" id="Full" name="Full" value="Full" rel="popover" data-placement="right" data-toggle="popover" data-trigger="hover" data-content="Check this box to see full sections"/><span id="FullSpan">Full</span><br/>
-                            <input checked type="checkbox" class="checkedElement" id="Cancelled" name="Cancelled" value="Cancelled" rel="popover" data-placement="right" data-toggle="popover" data-trigger="hover" data-content="Check this box to see cancelled sections"/><span id="CancelledSpan">Cancelled</span>
+                            <!-- data-bs-content="Popup with option trigger" rel="popover" data-bs-placement="bottom" data-bs-title="Title" -->
+                            <!-- rel="popover" data-bs-placement="right" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-content="Check this box to see available sections"-->
+                            <input checked type="checkbox" class="checkedElement" id="Available" name="Available" value="Available" rel="popover" data-bs-placement="right" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-content="Check this box to see available sections"/><span id="AvailableSpan">Available</span><br/>
+                            <input checked type="checkbox" class="checkedElement" id="Full" name="Full" value="Full" rel="popover" data-bs-placement="right" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-content="Check this box to see full sections"/><span id="FullSpan">Full</span><br/>
+                            <input checked type="checkbox" class="checkedElement" id="Cancelled" name="Cancelled" value="Cancelled" rel="popover" data-bs-placement="right" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-content="Check this box to see cancelled sections"/><span id="CancelledSpan">Cancelled</span>
                         </div>    
                         <button type="button" id="filterListings" class="btn btn-xs btn-primary" >Filter Results</button>
 					</div>
