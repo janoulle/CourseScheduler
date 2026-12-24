@@ -1,0 +1,131 @@
+name: Isolated PHP mailer validation
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: php-mailer-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mailer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OSV_ECOSYSTEMS: npm Packagist
+      PHP_IMAGE: php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d
+      COMPOSER_IMAGE: composer:latest@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Prepare a public-package lock candidate without plugins or scripts
+        run: |
+          set -euo pipefail
+          docker pull "$COMPOSER_IMAGE"
+          docker pull "$PHP_IMAGE"
+          docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/app:rw" -w /app "$COMPOSER_IMAGE" \
+            update --no-install --no-plugins --no-scripts --no-interaction --no-audit --prefer-dist
+          docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/app:rw" -w /app "$COMPOSER_IMAGE" \
+            install --no-plugins --no-scripts --no-interaction --prefer-dist
+      - name: Preserve the initial lock candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: composer-lock-candidate
+          path: composer.lock
+          if-no-files-found: error
+      - name: Check actual MIME construction without any network access
+        id: source
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/source:ro" -w /source "$PHP_IMAGE" \
+            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php'
+      - name: Prepare the verified scanner and public databases
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="$RUNNER_TEMP/osv-image"
+          mkdir -p "$image" "$RUNNER_TEMP/osv-db/osv-scalibr" "$RUNNER_TEMP/osv-results" "$RUNNER_TEMP/osv-fixture" "$RUNNER_TEMP/osv-extra"
+          curl --fail --silent --show-error --location \
+            https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 \
+            --output "$image/osv-scanner"
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $image/osv-scanner" | sha256sum --check
+          chmod 0555 "$image/osv-scanner"
+          printf 'FROM scratch\nCOPY osv-scanner /osv-scanner\nENTRYPOINT ["/osv-scanner"]\n' > "$image/Dockerfile"
+          docker build --network=none --tag local/offline-osv:2.8.1 "$image"
+          for ecosystem in $OSV_ECOSYSTEMS; do
+            case "$ecosystem" in npm|PyPI|Maven|Go|Rust|RubyGems|Packagist|NuGet|GIT|SwiftURL) ;; *) exit 2 ;; esac
+            mkdir -p "$RUNNER_TEMP/osv-db/osv-scalibr/$ecosystem"
+            curl --fail --silent --show-error --location \
+              "https://osv-vulnerabilities.storage.googleapis.com/$ecosystem/all.zip" \
+              --output "$RUNNER_TEMP/osv-db/osv-scalibr/$ecosystem/all.zip"
+            unzip -tqq "$RUNNER_TEMP/osv-db/osv-scalibr/$ecosystem/all.zip"
+          done
+      - name: Verify detection with networking disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          fixture = Path(os.environ['RUNNER_TEMP']) / 'osv-fixture/package-lock.json'
+          fixture.write_text(json.dumps({'name': 'private-offline-fixture', 'lockfileVersion': 3, 'packages': {'': {'name': 'private-offline-fixture'}, 'node_modules/semver': {'version': '7.8.5'}}}))
+          PYCODE
+          set +e
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=512m \
+            -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
+            -v "$RUNNER_TEMP/osv-db:/db:ro" -v "$RUNNER_TEMP/osv-fixture:/source:ro" -v "$RUNNER_TEMP/osv-results:/results" \
+            local/offline-osv:2.8.1 scan source --offline --no-resolve --format=json --output=/results/fixture-affected.json /source
+          result=$?
+          set -e
+          test "$result" = 1
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          assert 'GHSA-rfgr-cjwv-66j6' in (root / 'osv-results/fixture-affected.json').read_text()
+          path = root / 'osv-fixture/package-lock.json'
+          data = json.loads(path.read_text())
+          data['packages']['node_modules/semver']['version'] = '7.8.6'
+          path.write_text(json.dumps(data))
+          PYCODE
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=512m \
+            -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
+            -v "$RUNNER_TEMP/osv-db:/db:ro" -v "$RUNNER_TEMP/osv-fixture:/source:ro" -v "$RUNNER_TEMP/osv-results:/results" \
+            local/offline-osv:2.8.1 scan source --offline --no-resolve --format=json --output=/results/fixture-patched.json /source
+      - name: Export source and the reviewed Composer lock candidate
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/audit-source" "$RUNNER_TEMP/osv-extra"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/audit-source"
+          cp composer.lock "$RUNNER_TEMP/audit-source/composer.lock"
+      - name: Audit tracked source without network access or package execution
+        shell: bash
+        run: |
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=512m \
+            -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
+            -v "$RUNNER_TEMP/osv-db:/db:ro" -v "$RUNNER_TEMP/audit-source:/source:ro" \
+            -v "$RUNNER_TEMP/osv-extra:/extra:ro" -v "$RUNNER_TEMP/osv-results:/results" \
+            local/offline-osv:2.8.1 scan source --offline --no-resolve --recursive --all-packages --format=json --output=/results/dependency-audit.json /source /extra
+      - name: Preserve audit results within the repository audience
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-audit-results
+          path: ${{ runner.temp }}/osv-results/*.json
+          if-no-files-found: error
+      - name: Require the isolated mailer scenarios to pass
+        if: always()
+        run: test '${{ steps.source.outcome }}' = success
