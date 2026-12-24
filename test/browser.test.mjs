@@ -81,7 +81,7 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    await page.locator('#openLogin').click();
    await page.waitForFunction(()=>document.activeElement?.closest('#loginModal') && getComputedStyle(document.querySelector('#loginModal')).opacity==='1');
    await page.locator('#loginModal a[href="#forgotPassword"]').click();
-   await page.waitForFunction(()=>document.querySelector('#forgotPassword').classList.contains('active'));
+   await page.waitForFunction(()=>document.querySelector('#forgotPassword').classList.contains('active') && document.querySelectorAll('#loginModal .tab-pane.active').length===1 && getComputedStyle(document.querySelector('#regularlogin')).display==='none');
    assert.ok(await page.locator('#forgotPassword').isVisible());
    assert.equal(await page.locator('#loginModal .tab-pane.active').count(),1);
    assert.equal(await page.locator('#regularlogin').isVisible(),false);
