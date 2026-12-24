@@ -65,3 +65,8 @@ The rendered checks also found that the Tour button only initialized a tour
 whose default is not to start. The caller now uses the plugin's existing
 restart API after initialization. Repeated starts reuse the existing tips.
 The shared-schedule canvas remains read-only; only the editor permits dragging.
+
+Screenshot review found overlapping weekday headings on the hosted platform.
+The canvas now uses an available generic sans-serif font and smaller weekday
+headings. A rendered-width check prevents headings from crossing a column.
+Dialog, popover and tour screenshots also support control-state review.

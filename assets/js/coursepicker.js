@@ -368,7 +368,7 @@ function drawTable(){
             fontWeight: 'bold',
             textAlign: 'center',
             fill: '#000000',
-            fontFamily: 'Helvetica Neue'
+            fontFamily: 'sans-serif'
         });
         time.set('selectable',false);
         y += CELL_HEIGHT;
@@ -382,12 +382,12 @@ function drawTable(){
         originX: 'left', originY: 'top',
             left: x, 
             top: 1,
-            fontSize: 22,
+            fontSize: 18,
             fontWeight: 'bold',
             textAlign: 'left',
             textTransformation: 'uppercase',
             fill: '#000000',
-            fontFamily: 'Helvetica Neue'
+            fontFamily: 'sans-serif'
         });
         time.set('selectable',false);
 		x += CELL_WIDTH;
