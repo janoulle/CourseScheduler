@@ -105,9 +105,11 @@ an SMTP server or sends an email. Restore no credentials to run that test.
 
 The hosted workflow pins the official PHP and Composer container digests.
 Dependency setup disables Composer plugins and scripts. Tests and the whole
-public-database advisory scan run without network access. The initial lock
-candidate is generated on the disposable runner; it must be reviewed and
-committed before this PR leaves draft. Routine CI must use the locked install.
+public-database advisory scan run without network access. The committed lock was generated and reviewed from a disposable runner.
+Routine CI installs that lock; it never updates dependencies. The existing
+offline audit covers both npm and Composer packages using their whole public
+advisory databases. Copied libraries without package metadata still require
+separate source review.
 
 ## Remaining deployment work
 
