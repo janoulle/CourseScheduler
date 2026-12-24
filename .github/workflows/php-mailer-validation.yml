@@ -46,7 +46,7 @@ jobs:
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/source:ro" -w /source local/php-library-validation \
-            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php tests/php-captcha.php'
+            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php'
       - name: Require the isolated mailer scenarios to pass
         if: always()
         run: test '${{ steps.source.outcome }}' = success

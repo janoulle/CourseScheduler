@@ -1,6 +1,5 @@
 <?php
 // Only a fresh synthetic PHP session is used. No database or audio is opened.
-require_once __DIR__ . '/../includes/securimage/securimage.php';
 function requireCaptchaTest($condition, $message) {
     if (!$condition) { throw new RuntimeException($message); }
 }
@@ -8,6 +7,8 @@ ini_set('session.save_path', '/tmp');
 session_name('synthetic-captcha');
 session_id(bin2hex(random_bytes(16)));
 session_start();
+require_once __DIR__ . '/../includes/securimage/securimage.php';
+$_SERVER['REMOTE_PORT'] = '12345';
 $options = ['use_database' => false, 'send_headers' => false, 'no_exit' => true];
 $captcha = new Securimage($options);
 $captcha->createCode();

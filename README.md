@@ -144,3 +144,9 @@ compatibility, real account/reset flows and deployment are still unverified.
 
 - [Pinned Securimage 3.6.8 source](https://github.com/dapphp/securimage/tree/5fc5953c4ffba1eb214cc83100672f238c184ca4)
 - [Patched HTML-injection advisory](https://github.com/advisories/GHSA-q6v4-xjp2-8ggv)
+
+The upstream CAPTCHA source emits PHP 8.5 deprecation notices. The synthetic
+session starts before loading it. Tests use normal server-style error logging:
+notices stay visible on standard error and cannot corrupt image bytes. They
+are not suppressed or treated as proof of full PHP 8.5 compatibility. The
+legacy library and whole-server migration remain maintenance limits.
