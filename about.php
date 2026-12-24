@@ -19,6 +19,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
 		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
+        <link href="assets/css/bootstrap-control-states.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/signin.css" rel="stylesheet">
 

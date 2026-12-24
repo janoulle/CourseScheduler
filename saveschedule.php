@@ -126,6 +126,7 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
 		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
+        <link href="assets/css/bootstrap-control-states.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/signin.css" rel="stylesheet">
 		<!--<link href="assets/css/alertify.core.css" rel="stylesheet">

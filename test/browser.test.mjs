@@ -7,7 +7,7 @@ const root = resolve('.'), origin = 'https://synthetic.invalid';
 const mime = {'.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const sample = { coursePrefix:'TEST',courseNumber:'100',courseName:'Synthetic course',callNumber:10001,lecturer:'Fixture teacher',buildingNumber:1,roomNumber:'1',meetings:{M:'0900A-1000A'} };
 const scripts = names => names.map(name => '<script src="/assets/js/' + name + '"></script>').join('');
-const styles = '<link rel="stylesheet" href="/assets/css/bootstrap.min.css"><link rel="stylesheet" href="/assets/css/bootstrap-controls.css"><link rel="stylesheet" href="/assets/css/joyride-2.1.css">';
+const styles = '<link rel="stylesheet" href="/assets/css/bootstrap.min.css"><link rel="stylesheet" href="/assets/css/bootstrap-controls.css"><link rel="stylesheet" href="/assets/css/bootstrap-control-states.css"><link rel="stylesheet" href="/assets/css/joyride-2.1.css">';
 const clean = source => source.replace(/<\?[\s\S]*?\?>/g,'').replace(/<img\b[^>]*>/g,'');
 async function fixture(kind,consumer) {
  const title = 'Synthetic schedule compatibility';
@@ -76,9 +76,10 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
   await t.test('production dialog tabs, popover, collapse and guided tour',async()=>{
    await page.goto(origin+'/fixture?kind=widgets');
    await page.locator('#fixtureMenu').click();
+   await page.waitForFunction(()=>document.querySelector('#fixtureNav').classList.contains('show') && !document.querySelector('#fixtureNav').classList.contains('collapsing'));
    await page.locator('#openLogin').waitFor({state:'visible'});
    await page.locator('#openLogin').click();
-   await page.waitForFunction(()=>document.activeElement?.closest('#loginModal'));
+   await page.waitForFunction(()=>document.activeElement?.closest('#loginModal') && getComputedStyle(document.querySelector('#loginModal')).opacity==='1');
    await page.locator('#loginModal a[href="#forgotPassword"]').click();
    await page.waitForFunction(()=>document.querySelector('#forgotPassword').classList.contains('active'));
    assert.ok(await page.locator('#forgotPassword').isVisible());

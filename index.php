@@ -136,6 +136,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		<!-- Bootstrap -->
 		<link href="assets/css/bootstrap.min.css" rel="stylesheet">
 		<link href="assets/css/bootstrap-controls.css" rel="stylesheet">
+        <link href="assets/css/bootstrap-control-states.css" rel="stylesheet">
 		<link href="assets/css/picker.css" rel="stylesheet">
 		<link href="assets/css/sections.css" rel="stylesheet">
 		<link href="assets/css/typeahead.js-bootstrap.css" rel="stylesheet">

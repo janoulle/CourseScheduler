@@ -1,0 +1,4 @@
+/* Keep Bootstrap 5 show states visible above the retained Bootstrap 3 layout.
+   The old layout defines opacity/display on the base fade/collapse classes. */
+.fade.show { opacity: 1; }
+.collapse.show { display: block; }

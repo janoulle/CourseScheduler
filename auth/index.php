@@ -215,6 +215,7 @@ if (!isset($params['oauth_token'])) {
         <!-- Bootstrap -->
 		<link href="../assets/css/bootstrap.min.css" rel="stylesheet">
 		<link href="../assets/css/bootstrap-controls.css" rel="stylesheet">
+        <link href="../assets/css/bootstrap-control-states.css" rel="stylesheet">
 
         <style type="text/css">
         body {

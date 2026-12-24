@@ -70,3 +70,9 @@ Screenshot review found overlapping weekday headings on the hosted platform.
 The canvas now uses an available generic sans-serif font and smaller weekday
 headings. A rendered-width check prevents headings from crossing a column.
 Dialog, popover and tour screenshots also support control-state review.
+
+The retained Bootstrap 3 layout sets opacity/display on the base fade and
+collapse classes. Bootstrap 5's component partials do not reset those values
+for its show state. A small state stylesheet now makes open controls visible.
+Tests wait for completed collapse transitions and actual dialog/popover opacity,
+rather than treating an invisible-but-present element as a rendered success.
