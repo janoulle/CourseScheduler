@@ -94,9 +94,9 @@ Git history preserves them. Do not restore them as a fallback.
 
 On a disposable environment, install the locked package with Composer using
 `composer install --no-plugins --no-scripts --no-interaction --prefer-dist`.
-Use a maintained PHP runtime. The compatibility include keeps PHPMailer's
-upstream PHP 5.5 minimum; this does not endorse running an unsupported PHP
-version. CI exercises the mailer on PHP 8.5, not the entire legacy application.
+Use a maintained PHP runtime. The repository requires PHP 8.4 or later and pins PHP 8.5.14 for maintenance
+and hosted tests. This does not establish that every historical endpoint
+works on that runtime. CI exercises these components, not the entire server.
 
 Run `php tests/php-mailer.php` in the isolated test environment. It constructs
 three synthetic messages with the real library and validates MIME headers,
@@ -152,3 +152,41 @@ session starts before loading it. Tests use normal server-style error logging:
 notices stay visible on standard error and cannot corrupt image bytes. They
 are not suppressed or treated as proof of full PHP 8.5 compatibility. The
 legacy library and whole-server migration remain maintenance limits.
+
+## Secure report downloads
+
+Maintenance uses the PHP version in `.php-version` and native cURL/DOM APIs.
+Downloads require HTTPS, peer/hostname validation and TLS 1.2 or later. Errors,
+redirects and empty responses fail before replacing the previous cache. The
+complete response replaces the cache atomically with owner-only permissions.
+The copied HTML parser is removed. Only safe `course_offering*.csv` names can
+become output paths; an empty or changed report layout stops the job.
+
+The three maintenance entrypoints now reject web requests before reading any
+configuration or accessing a database. The shell recipe requires an explicit
+managed PHP executable and the existing `CP_PATH` working directory through
+`COURSEPICKER_PHP` and `COURSEPICKER_WORKDIR`. It stops on failures and no longer
+deletes the raw CSV directory. Existing private configuration and database
+setup still need secure restoration and review; no real configuration was read.
+
+Do not treat this as a verified database import or whole-server PHP port. The
+legacy importer still rebuilds the derived course catalog with `TRUNCATE`;
+review its schema, backup/recovery and configuration before any live full-job
+execution. Source changes do not run or deploy that job. The public provider's
+current endpoint and report format remain unverified.
+
+Hosted tests use an isolated loopback TLS server and a fresh synthetic
+certificate. The default trust store rejects it. A test-process-only CA setting
+accepts its matching hostname and still rejects a mismatched hostname. Failed
+downloads preserve synthetic prior cache bytes. No trust store, certificate
+check, real provider, saved data, database, cron service or owner-Mac runtime is
+changed or used.
+
+- [PHP cURL options](https://www.php.net/manual/en/function.curl-setopt.php)
+- [Standard TLS fixture server](https://docs.openssl.org/3.0/man1/openssl-s_server/)
+
+The full legacy import is contained by default. `COURSEPICKER_IMPORT_ENABLED`
+must be explicitly set to `1` after the operator reviews schema, backup and
+recovery. The default CLI import exits before reading credentials or connecting.
+This control does not repair the legacy database import or authorize its use.
+A transactional importer and live database validation remain separate work.

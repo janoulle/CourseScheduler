@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cfe5f00b4d263782795b51f04d2ee391",
+    "content-hash": "d417ace7f6cf78c56126fc5e301bce97",
     "packages": [
         {
             "name": "dapphp/securimage",
@@ -152,7 +152,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=5.5"
+        "php": ">=8.4"
     },
     "platform-dev": {},
     "platform-overrides": {
