@@ -11,6 +11,7 @@ coursepicker_expected=$(cat "$coursepicker_root/.php-version")
 coursepicker_actual=$("$COURSEPICKER_PHP" -r 'echo PHP_VERSION;')
 test "$coursepicker_actual" = "$coursepicker_expected" || { echo 'Select the repository PHP version before maintenance' >&2; exit 2; }
 cd -- "$COURSEPICKER_WORKDIR"
+COURSEPICKER_WORKDIR=$(pwd -P)
 mkdir -p csvfiles
 "$COURSEPICKER_PHP" "$coursepicker_root/automations/grabcsvfiles.php" --fetch-index "$COURSEPICKER_WORKDIR/staticReport.html"
 "$COURSEPICKER_PHP" "$coursepicker_root/automations/grabcsvfiles.php" "$COURSEPICKER_WORKDIR/staticReport.html" "$COURSEPICKER_WORKDIR/csvfiles"
