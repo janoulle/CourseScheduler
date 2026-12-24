@@ -117,11 +117,30 @@ The rest of the historical PHP server still needs a maintained-runtime port
 and checks of authentication, password reset, CAPTCHA, database access, session
 storage and external integrations. Its old `__autoload` functions do not work
 on PHP 8. Do not deploy the server based only on the mailer tests. In particular,
-Securimage 3.5.1 has a published HTML-injection advisory; that separate copied
-library and its callers still need remediation. The retired reCAPTCHA v1
+Securimage is now pinned to the 3.6.8 branch that patches its published
+HTML-injection advisory. Version 4.0.2 was inspected but changes the CAPTCHA-ID
+and storage APIs; it is not a compatible drop-in replacement for these callers.
+Neither branch has a recent release. The long-term CAPTCHA choice remains open. The retired reCAPTCHA v1
 integration needs a provider and account decision. No data, database, credentials,
 CAPTCHA account, email service or live deployment was changed by this work.
 
 - [PHPMailer source and migration guidance](https://github.com/PHPMailer/PHPMailer)
 - [PHPMailer 7.5.0 release](https://github.com/PHPMailer/PHPMailer/releases/tag/v7.5.0)
 - [Securimage advisory](https://github.com/advisories/GHSA-q6v4-xjp2-8ggv)
+
+## CAPTCHA maintenance
+
+Composer owns Securimage 3.6.8. The existing include paths load the package.
+Its default session storage stays in use. No existing CAPTCHA database, audio,
+font or raw source input is opened or changed by CI. Executable vendor examples
+are removed from the served source, including a page that displayed answers.
+Failure responses no longer echo CAPTCHA answers or session verification tokens.
+
+The hosted PHP image adds the GD extension required by the upstream package.
+Synthetic tests use a fresh temporary session and no database. They check a
+wrong answer, a correct answer, one-time use, escaped input labels and actual
+PNG rendering. They do not generate or play audio. Whole-server PHP 8
+compatibility, real account/reset flows and deployment are still unverified.
+
+- [Pinned Securimage 3.6.8 source](https://github.com/dapphp/securimage/tree/5fc5953c4ffba1eb214cc83100672f238c184ca4)
+- [Patched HTML-injection advisory](https://github.com/advisories/GHSA-q6v4-xjp2-8ggv)

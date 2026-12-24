@@ -2,6 +2,7 @@
   "description": "Course Picker server dependency manifest",
   "type": "project",
   "require": {
+    "dapphp/securimage": "3.6.8",
     "php": ">=5.5",
     "phpmailer/phpmailer": "7.5.0"
   },
