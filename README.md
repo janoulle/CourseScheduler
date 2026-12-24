@@ -39,3 +39,9 @@ authorization, authenticated workflows or deployment. Legacy PHP code and copied
 server libraries still require separate review. Existing source data and history
 are preserved. No deployment, DNS change, credential or service operation is
 included in this change.
+
+Bootstrap 5.3.9 uses color functions removed in Sass 2. The hosted compile
+exposed this incompatibility. Use the current Sass 1.109.0 branch, which has no
+matching current advisory in the exact-version GitHub check. Do not patch the
+vendor compiler, suppress the build failure or force the incompatible major.
+Revisit this pin when Bootstrap supports the newer Sass API.

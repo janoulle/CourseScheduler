@@ -16,7 +16,7 @@
     "bootstrap": "5.3.9"
   },
   "devDependencies": {
-    "sass": "2.3.0",
+    "sass": "1.109.0",
     "playwright": "1.66.1"
   }
 }
