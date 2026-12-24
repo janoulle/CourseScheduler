@@ -268,8 +268,6 @@ if ($requestType === 'POST') {
                         }
                     }else{
                         $result['errorMessage'] = "Mismatch between token and session token";
-                        $result['validToken'] = $session->validToken;
-                        $result['token'] = $token;
                         echo json_encode($result);
                     }
                 }
@@ -281,9 +279,6 @@ if ($requestType === 'POST') {
             $code = getPost("captcha_code");
             if ($securimage->check($code) == false){
                 $result['errorMessage'] = "Failed captcha test. Please try again or request a new image.";
-                $result['captcha'] = $code;
-                $result['actual'] = $securimage->getCode();
-                //print_r($securimage);
                 echo json_encode($result);
             }else{
                 $username = getPost("forgotPwdUsername");
