@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
@@ -138,14 +139,28 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
     await page.waitForFunction(()=>!$('#sectionsFound').is(':visible'));
     assert.equal(await page.locator('#collapseColumn').getAttribute('title'),'Expand this column');
     await page.locator('#collapseColumn').click();
-    await page.waitForFunction(()=>$('#sectionsFound').is(':visible'));
+    await page.waitForFunction(()=>$('#sectionsFound').is(':visible') && !$('#sectionsFound').is(':animated'));
+    assert.ok((await page.locator('#sectionsFound').innerText()).includes('Fixture teacher'));
     assert.equal(await page.locator('#collapseColumn').getAttribute('title'),'Collapse this column');
    }
+   await page.evaluate(()=>document.fonts.ready);
+   assert.equal(await page.evaluate(()=>document.fonts.check('14px "Glyphicons Halflings"')),true);
+   const icon=await page.locator('#collapseColumn').boundingBox();
+   assert.ok(icon && icon.width>0 && icon.height>0,'The loaded collapse icon has visible bounds');
    await page.screenshot({path:'test-results/'+layout+'-section-heading-text.png',fullPage:true});
    await page.evaluate(()=>populateSections({}));
    assert.equal(await page.locator('#sectionFoundHeader').count(),0);
    assert.equal(await page.locator('#sectionsFound').innerText(),'No sections found.');
   });
-  assert.deepEqual(errors,[]);assert.deepEqual(warnings,[]);assert.deepEqual(blocked,[]);
+  const isKnownFontWarning=message=>message.startsWith('[JavaScript Warning: "downloadable font: glyf: Glyph bbox was incorrect; adjusting (glyph ') &&
+   message.includes('(font-family: "Glyphicons Halflings" ') &&
+   message.endsWith('source: '+origin+'/assets/fonts/glyphicons-halflings-regular.woff"]');
+  const knownFontWarnings=warnings.filter(isKnownFontWarning);
+  if (knownFontWarnings.length) {
+   assert.equal(createHash('sha256').update(await readFile(join(root,'assets/fonts/glyphicons-halflings-regular.woff'))).digest('hex'),
+    '63faf0af44a428f182686f0d924bb30e369a9549630c7b98a969394f58431067','The font-warning classification applies only to the reviewed unchanged asset');
+   console.log(JSON.stringify({layout,known_legacy_font_bbox_warnings:knownFontWarnings.length,icon_load_and_controls:'passed'}));
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(warnings.filter(message=>!isKnownFontWarning(message)),[]);assert.deepEqual(blocked,[]);
  });
 }

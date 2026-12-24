@@ -222,3 +222,9 @@ Markup-like input stays visible as text. The badge, collapse/expand control and
 empty-result behavior stay available. The hosted Firefox regression exercises
 normal and markup-like input at desktop and mobile sizes. It uses synthetic
 sections and blocks all external requests; it does not test a live course API.
+
+
+Firefox reports bounding-box repairs for the unchanged legacy Glyphicons font.
+The rendered checks limit that known warning to the exact reviewed font hash.
+All other console warnings and errors still fail. The checks require a loaded,
+visible collapse icon and wait for its section animation before screenshots.
