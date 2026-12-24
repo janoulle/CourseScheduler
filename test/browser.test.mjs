@@ -81,6 +81,9 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    await page.locator('#openLogin').click();
    await page.waitForFunction(()=>document.activeElement?.closest('#loginModal') && getComputedStyle(document.querySelector('#loginModal')).opacity==='1');
    await page.locator('#loginModal a[href="#forgotPassword"]').click();
+   await page.waitForTimeout(400);
+   console.log(JSON.stringify(await page.locator('#loginModal .tab-pane').evaluateAll(nodes=>nodes.map(node=>({id:node.id,classes:node.className,parent:node.parentElement.className,display:getComputedStyle(node).display,opacity:getComputedStyle(node).opacity})))));
+   await page.screenshot({path:'test-results/'+layout+'-tab-observation.png',fullPage:true});
    await page.waitForFunction(()=>document.querySelector('#forgotPassword').classList.contains('active') && document.querySelectorAll('#loginModal .tab-pane.active').length===1 && getComputedStyle(document.querySelector('#regularlogin')).display==='none');
    assert.ok(await page.locator('#forgotPassword').isVisible());
    assert.equal(await page.locator('#loginModal .tab-pane.active').count(),1);
