@@ -1,0 +1,16 @@
+{
+  "description": "Course Picker server dependency manifest",
+  "type": "project",
+  "require": {
+    "php": ">=5.5",
+    "phpmailer/phpmailer": "7.5.0"
+  },
+  "config": {
+    "allow-plugins": false,
+    "secure-http": true,
+    "sort-packages": true,
+    "platform": {
+      "php": "8.5.0"
+    }
+  }
+}

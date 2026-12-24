@@ -1,0 +1,43 @@
+name: Isolated PHP mailer validation
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: php-mailer-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mailer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PHP_IMAGE: php:8.5-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d
+      COMPOSER_IMAGE: composer:latest@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install the committed public-package lock without plugins or scripts
+        run: |
+          set -euo pipefail
+          docker pull "$COMPOSER_IMAGE"
+          docker pull "$PHP_IMAGE"
+          docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/app:rw" -w /app "$COMPOSER_IMAGE" \
+            install --no-plugins --no-scripts --no-interaction --prefer-dist
+      - name: Check actual MIME construction without any network access
+        id: source
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/source:ro" -w /source "$PHP_IMAGE" \
+            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php'
+      - name: Require the isolated mailer scenarios to pass
+        if: always()
+        run: test '${{ steps.source.outcome }}' = success
