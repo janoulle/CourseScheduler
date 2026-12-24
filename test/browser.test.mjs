@@ -47,13 +47,13 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if(message.type()==='error'||message.type()==='warning')warnings.push(message.text());});
   for (const consumer of ['coursepicker.js','share.js']) {
-   await t.test(consumer+' actual initialization, rectangle data, movement and PNG',async()=>{
+   await t.test(consumer+' actual initialization, rectangle data, pointer behavior and PNG',async()=>{
     await page.goto(origin+'/fixture?kind=canvas&consumer='+consumer);
     assert.equal(await page.title(),'Synthetic schedule compatibility');
     await page.waitForFunction(()=>window.ctx?.getObjects().some(object=>object.constructor.type==='sectionRectangle'));
     const rectangle=await page.evaluate(()=>{
      ctx.renderAll();const object=ctx.getObjects().find(object=>object.constructor.type==='sectionRectangle');
-     return {left:object.left,top:object.top,width:object.width,height:object.height,data:object.toObject(),image:ctx.toDataURL({format:'png'})};
+     return {left:object.left,top:object.top,width:object.width,height:object.height,selectable:object.selectable,data:object.toObject(),image:ctx.toDataURL({format:'png'})};
     });
     assert.equal(rectangle.data.callNumber,10001);
     assert.equal(rectangle.data.coursePrefix,'TEST');
@@ -65,7 +65,7 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
     await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+25,y+25,{steps:8});await page.mouse.up();
     const moved=await page.evaluate(()=>ctx.getObjects().find(object=>object.constructor.type==='sectionRectangle').left);
     if (consumer === 'share.js') {
-     assert.equal(rectangle.data.selectable,false);
+     assert.equal(rectangle.selectable,false);
      assert.equal(moved,rectangle.left,'A shared schedule stays read-only after a pointer drag');
     } else assert.ok(moved>rectangle.left+10,'A real pointer drag moves the editable rectangle');
     await page.screenshot({path:'test-results/'+layout+'-'+consumer+'.png',fullPage:true});
