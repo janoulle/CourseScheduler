@@ -1,30 +1,25 @@
-#!/bin/bash
-#masterscript.sh resides in home_dir/csv/coursepicker
-
-#get webpage
-curl -o /tmp/staticReport.html https://apps.reg.uga.edu/reporting/staticReports
-
-#remove old csv files 
-rm -rfv /home/user/csv/coursepicker/csvfiles/*
-
-#parse webpage for only csv files with course_offering in name and download the csv files
-#need simple dom for this
-/usr/local/php5/bin/php /home/user/csv/coursepicker/grabcsvfiles.php
-
-cd /home/user/csvfiles
-for i in `ls *.csv`; do
-	echo '/home/user/csv/coursepicker/csvfiles/'$i; 
-	
-	#sort the csv files based on course prefix then course number then call number 
-	sort -t\, -k 3,3d -k 4,4d -k 2,2n '/home/user/csv/coursepicker/csvfiles/'$i > '/home/user/csv/coursepicker/csvfiles/sorted_'$i
-	
-	#isolate just the course Prefix, course Number and course Name for slicing up for the typeahead.js json files
-	cut -d',' -f3-5 '/home/user/csv/coursepicker/csvfiles/sorted_'$i | sort -u > '/home/user/csv/coursepicker/csvfiles/pre_tp_'$i
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${COURSEPICKER_IMPORT_ENABLED:-0} != 1 ]]; then
+    echo 'Full maintenance import is disabled pending schema, backup and recovery review' >&2
+    exit 2
+fi
+coursepicker_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+: "${COURSEPICKER_PHP:?Select the managed PHP executable matching .php-version}"
+: "${COURSEPICKER_WORKDIR:?Select the existing CP_PATH working directory}"
+coursepicker_expected=$(cat "$coursepicker_root/.php-version")
+coursepicker_actual=$("$COURSEPICKER_PHP" -r 'echo PHP_VERSION;')
+test "$coursepicker_actual" = "$coursepicker_expected" || { echo 'Select the repository PHP version before maintenance' >&2; exit 2; }
+cd -- "$COURSEPICKER_WORKDIR"
+mkdir -p csvfiles
+"$COURSEPICKER_PHP" "$coursepicker_root/automations/grabcsvfiles.php" --fetch-index "$COURSEPICKER_WORKDIR/staticReport.html"
+"$COURSEPICKER_PHP" "$coursepicker_root/automations/grabcsvfiles.php" "$COURSEPICKER_WORKDIR/staticReport.html" "$COURSEPICKER_WORKDIR/csvfiles"
+# Preserve raw CSV inputs. Only the rebuildable sorted/typeahead outputs change.
+shopt -s nullglob
+for coursepicker_csv in "$COURSEPICKER_WORKDIR"/csvfiles/course_offering*.csv; do
+    coursepicker_name=${coursepicker_csv##*/}
+    sort -t, -k 3,3d -k 4,4d -k 2,2n "$coursepicker_csv" > "csvfiles/sorted_$coursepicker_name"
+    cut -d, -f3-5 "csvfiles/sorted_$coursepicker_name" | sort -u > "csvfiles/pre_tp_$coursepicker_name"
 done
-cd /home/user/
-
-#generate the .json files needed for the autocomplete feature
-/usr/local/php5/bin/php /home/user/csv/coursepicker/generateautocomplete.php
-
-#use mysql load for rapidly loading the csv files into database
-/usr/local/php5/bin/php /home/user/csv/coursepicker/loadcsvtodatabase.php
+"$COURSEPICKER_PHP" "$coursepicker_root/automations/generateautocomplete.php"
+"$COURSEPICKER_PHP" "$coursepicker_root/automations/loadcsvtodatabase.php"

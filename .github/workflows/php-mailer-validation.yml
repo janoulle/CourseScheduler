@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Install the committed public package lock without plugins or scripts
+      - name: Prepare the updated runtime lock candidate without plugins or scripts
         run: |
           set -euo pipefail
           docker pull "$COMPOSER_IMAGE"
@@ -30,8 +30,14 @@ jobs:
           docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/app:rw" -v "$RUNNER_TEMP/composer.phar:/composer.phar:ro" -w /app local/php-library-validation \
-            php /composer.phar install --no-plugins --no-scripts --no-interaction --prefer-dist
-      - name: Check actual mail and CAPTCHA libraries without network access
+            php /composer.phar update --lock --no-plugins --no-scripts --no-interaction --no-audit --prefer-dist
+      - name: Preserve the runtime lock candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: composer-lock-candidate
+          path: composer.lock
+          if-no-files-found: error
+      - name: Check actual libraries and strict HTTPS without network access
         id: source
         continue-on-error: true
         run: |
@@ -39,7 +45,7 @@ jobs:
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/source:ro" -w /source local/php-library-validation \
-            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php'
+            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php; php -l automations/report-source.php; php -l automations/grabcsvfiles.php; bash tests/https-fixture.sh'
       - name: Require both isolated PHP library scenarios to pass
         if: always()
         run: test '${{ steps.source.outcome }}' = success

@@ -1,4 +1,9 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+if (getenv('COURSEPICKER_IMPORT_ENABLED') !== '1') {
+    fwrite(STDERR, "Catalog import is disabled pending schema, backup and recovery review.\n");
+    exit(2);
+}
 require_once dirname(__FILE__) . '/../../creds/coursepicker.inc';
 require_once dirname(__FILE__) . '/../../creds/dhpath.inc';
 
