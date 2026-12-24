@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Prepare the updated runtime lock candidate without plugins or scripts
+      - name: Install the committed runtime lock without plugins or scripts
         run: |
           set -euo pipefail
           docker pull "$COMPOSER_IMAGE"
@@ -30,13 +30,7 @@ jobs:
           docker run --rm --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/app:rw" -v "$RUNNER_TEMP/composer.phar:/composer.phar:ro" -w /app local/php-library-validation \
-            php /composer.phar update --lock --no-plugins --no-scripts --no-interaction --no-audit --prefer-dist
-      - name: Preserve the runtime lock candidate
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: composer-lock-candidate
-          path: composer.lock
-          if-no-files-found: error
+            php /composer.phar install --no-plugins --no-scripts --no-interaction --no-progress --prefer-dist
       - name: Check actual libraries and strict HTTPS without network access
         id: source
         continue-on-error: true
