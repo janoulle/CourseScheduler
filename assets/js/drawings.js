@@ -154,10 +154,11 @@ function populateSections(data){
 		var sectionDiv;
 		var allSections = "";
 		sListings = data;
-		var heading = "<span id=\"sectionFoundHeader\" class=\"intro\"><span id=\"collapseColumn\" ";
-        heading +=  "title=\"Collapse this column\" class=\"glyphicon glyphicon-arrow-up pull-left\"></span>";
-        heading += $('#courseEntry').val() + " sections:";
-        heading += "<span class=\"badge pull-right notification\">" + size + "</span><br/></span>";
+		var heading = $('<span id="sectionFoundHeader" class="intro"></span>');
+        heading.append('<span id="collapseColumn" title="Collapse this column" class="glyphicon glyphicon-arrow-up pull-left"></span>');
+        heading.append(document.createTextNode($('#courseEntry').val() + " sections:"));
+        heading.append($('<span class="badge pull-right notification"></span>').text(size));
+        heading.append('<br/>');
 		/*Insert the head before the according div*/ 
 		$('#sectionsFound').before(heading);
 		//console.log(data);

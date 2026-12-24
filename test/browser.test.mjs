@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, join, extname } from 'node:path';
@@ -15,6 +16,9 @@ async function fixture(kind,consumer) {
  if (kind === 'canvas') {
   body = '<main><h1>Synthetic schedule</h1><canvas id="scheduleCanvas" width="780" height="750"></canvas><img id="trashcan" alt="Synthetic trash icon" width="15" height="15" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2215%22 height=%2215%22%3E%3Crect width=%2215%22 height=%2215%22 fill=%22gray%22/%3E%3C/svg%3E"><div id="userSchedule"></div><div id="errorMessage"></div></main>';
   code = '<script>var sched=' + JSON.stringify(JSON.stringify({'10001':sample})) + ';var uga_buildings={};</script>' + scripts(['jquery-3.8.0.min.js','fabric-7.4.0.min.js','section-rectangle.js',consumer]);
+ } else if (kind === 'sections') {
+  body = '<main class="container" style="padding:24px"><h1>Section search results</h1><input id="courseEntry" aria-label="Course"><div id="controlCheckboxes"></div><div id="sectionsFound"></div><div id="userSchedule"></div></main>';
+  code = '<script>var sched="{}";var uga_buildings={};</script>' + scripts(['jquery-3.8.0.min.js','bootstrap-5.3.9.bundle.min.js','drawings.js']);
  } else {
   const index = await readFile(join(root,'index.php'),'utf8');
   const dialogs = clean(await readFile(join(root,'includes/dialogs.inc'),'utf8'));
@@ -119,6 +123,44 @@ for (const [layout,viewport] of Object.entries({desktop:{width:1280,height:1000}
    assert.equal(await page.locator('.joyride-tip-guide').count(),tips,'Restart reuses the existing tour');
    await page.locator('.joyride-close-tip:visible').click();
   });
-  assert.deepEqual(errors,[]);assert.deepEqual(warnings,[]);assert.deepEqual(blocked,[]);
+  await t.test('section headings keep course input as text and retain collapse controls',async()=>{
+   await page.goto(origin+'/fixture?kind=sections');
+   assert.equal(await page.title(),'Synthetic schedule compatibility');
+   assert.ok(await page.locator('h1').isVisible());
+   await page.waitForFunction(()=>typeof populateSections==='function' && typeof $.fn.popover==='function');
+   for (const value of ['TEST 100','<svg onload="window.__sectionXss=true"></svg> & "quoted"']) {
+    await page.locator('#courseEntry').fill(value);
+    await page.evaluate(section=>populateSections({one:section}),{...sample,status:'Available',casTaken:1,casRequired:10});
+    assert.equal(await page.locator('#sectionFoundHeader').textContent(),value+' sections:1');
+    assert.equal(await page.locator('#sectionFoundHeader svg, #sectionFoundHeader script, #sectionFoundHeader img').count(),0);
+    assert.notEqual(await page.evaluate(()=>window.__sectionXss),true);
+    assert.equal(await page.locator('#sectionFoundHeader .badge').innerText(),'1');
+    await page.locator('#collapseColumn').click();
+    await page.waitForFunction(()=>!$('#sectionsFound').is(':visible'));
+    assert.equal(await page.locator('#collapseColumn').getAttribute('title'),'Expand this column');
+    await page.locator('#collapseColumn').click();
+    await page.waitForFunction(()=>$('#sectionsFound').is(':visible') && !$('#sectionsFound').is(':animated'));
+    assert.ok((await page.locator('#sectionsFound').innerText()).includes('Fixture teacher'));
+    assert.equal(await page.locator('#collapseColumn').getAttribute('title'),'Collapse this column');
+   }
+   await page.evaluate(()=>document.fonts.ready);
+   assert.equal(await page.evaluate(()=>document.fonts.check('14px "Glyphicons Halflings"')),true);
+   const icon=await page.locator('#collapseColumn').boundingBox();
+   assert.ok(icon && icon.width>0 && icon.height>0,'The loaded collapse icon has visible bounds');
+   await page.screenshot({path:'test-results/'+layout+'-section-heading-text.png',fullPage:true});
+   await page.evaluate(()=>populateSections({}));
+   assert.equal(await page.locator('#sectionFoundHeader').count(),0);
+   assert.equal(await page.locator('#sectionsFound').innerText(),'No sections found.');
+  });
+  const isKnownFontWarning=message=>message.startsWith('[JavaScript Warning: "downloadable font: glyf: Glyph bbox was incorrect; adjusting (glyph ') &&
+   message.includes('(font-family: "Glyphicons Halflings" ') &&
+   message.endsWith('source: '+origin+'/assets/fonts/glyphicons-halflings-regular.woff"]');
+  const knownFontWarnings=warnings.filter(isKnownFontWarning);
+  if (knownFontWarnings.length) {
+   assert.equal(createHash('sha256').update(await readFile(join(root,'assets/fonts/glyphicons-halflings-regular.woff'))).digest('hex'),
+    '63faf0af44a428f182686f0d924bb30e369a9549630c7b98a969394f58431067','The font-warning classification applies only to the reviewed unchanged asset');
+   console.log(JSON.stringify({layout,known_legacy_font_bbox_warnings:knownFontWarnings.length,icon_load_and_controls:'passed'}));
+  }
+  assert.deepEqual(errors,[]);assert.deepEqual(warnings.filter(message=>!isKnownFontWarning(message)),[]);assert.deepEqual(blocked,[]);
  });
 }
