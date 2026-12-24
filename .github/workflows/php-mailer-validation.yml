@@ -33,7 +33,6 @@ jobs:
             php /composer.phar install --no-plugins --no-scripts --no-interaction --no-progress --prefer-dist
       - name: Check actual libraries and strict HTTPS without network access
         id: source
-        continue-on-error: true
         run: |
           set -euo pipefail
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \

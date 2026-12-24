@@ -190,3 +190,28 @@ must be explicitly set to `1` after the operator reviews schema, backup and
 recovery. The default CLI import exits before reading credentials or connecting.
 This control does not repair the legacy database import or authorize its use.
 A transactional importer and live database validation remain separate work.
+
+## Legacy OAuth trust handling
+
+The copied tmhOAuth 0.8.3 client no longer overrides cURL with a CA bundle dated
+December 2012. It now uses the runtime's maintained CA store. Peer and hostname
+checks remain enabled. Transfers require HTTPS and TLS 1.2 or later. Update the
+runtime's CA store through its normal package maintenance; do not restore the
+old bundle or disable certificate checks to resolve a connection failure.
+
+The hosted, network-disabled fixture checks the actual copied client against a
+synthetic loopback TLS server. It requires rejection of an untrusted CA, success
+with a process-only trusted CA and exact response bytes, rejection of a wrong
+hostname, and rejection of plain HTTP. It uses no real credentials, OAuth
+signing, provider calls or accounts. Existing private configuration is not read.
+
+This is a narrow transport patch. It does not make the old library maintained,
+restore retired Twitter endpoints, or verify the complete login/posting flow.
+The two real entrypoints still load the same external credential file before
+constructing the client. Loading the library alone no longer reads credentials;
+the fixture supplies synthetic constants. Migration of the legacy authentication
+and analytics callers remains separate.
+No server deployment or owner-Mac runtime is changed.
+
+- [cURL's default CA store](https://curl.se/libcurl/c/CURLOPT_CAINFO.html)
+- [Original tmhOAuth configuration](https://github.com/themattharris/tmhOAuth)

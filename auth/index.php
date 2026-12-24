@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__FILE__) . '/../../../creds/twitter_coursepicker.inc';
 require_once dirname(__FILE__) . '/../includes/tmhoauth/tmhOAuth.php';
 require_once dirname(__FILE__) . '/../../../creds/dhpath.inc';
 require_once dirname(__FILE__) . '/../../../creds/coursepicker_debug.inc';
