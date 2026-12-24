@@ -14,11 +14,11 @@ $mode = $argv[1] ?? '';
 $url = 'https://localhost:9443/fixture.txt';
 $code = $client->request('GET', $url, [], false);
 if ($mode === 'untrusted') {
-    transportAssert($code === 0 && $client->response['errno'] === CURLE_PEER_FAILED_VERIFICATION, 'Reject the untrusted fixture CA');
+    transportAssert($code === 0 && $client->response['errno'] === CURLE_SSL_CACERT, 'Reject the untrusted fixture CA');
 } elseif ($mode === 'trusted') {
     transportAssert($code === 200 && $client->response['response'] === "synthetic report fixture\n", 'Accept the process-only trusted CA and exact body');
     $code = $client->request('GET', 'https://127.0.0.1:9443/fixture.txt', [], false);
-    transportAssert($code === 0 && $client->response['errno'] === CURLE_PEER_FAILED_VERIFICATION, 'Reject a mismatched hostname');
+    transportAssert($code === 0 && $client->response['errno'] === CURLE_SSL_CACERT, 'Reject a mismatched hostname');
     $code = $client->request('GET', 'http://localhost:9080/', [], false);
     transportAssert($code === 0 && $client->response['errno'] === CURLE_UNSUPPORTED_PROTOCOL, 'Reject plain HTTP before transfer');
 } else { throw new InvalidArgumentException('Choose a fixture mode'); }
