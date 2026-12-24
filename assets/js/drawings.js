@@ -5,7 +5,6 @@ $(function(){
     //function to clear local storage and change the semester selection
 	$('#semesterSelection').change(function(){
 		clearLocalStorage();
-        ga('send', 'event', 'Change Semester', 'Dropdown box', $(this).val());
         $('#semesterSelectionForm').submit();
 	});	
             
@@ -72,7 +71,6 @@ function displaySchedule(){
 /* Function called when user clicks the Remove All Button*/
 function removeAll(){
 	$('#removeAllSectionInfo').show();
-    ga('send', 'event', 'Create New User Schedule', 'Remove All Button Clicked');
     $('body').css('cursor', 'wait');
 	$.ajax({
 		type: "POST",
@@ -210,7 +208,6 @@ function expandDiv(){
 /* Add a single section*/
 function addSection(callNumber){
 	console.log("call number: " + callNumber);
-    ga('send', 'event', 'Add Section', 'User clicked', 'addSection', callNumber);
 	$.ajax({
 		type: "POST",
         url: 'https://apps.janeullah.com/coursepicker/classes/controllers/schedulecontroller.php',
@@ -248,7 +245,6 @@ function addSection(callNumber){
 function removeSection(callNumber){
 	var formName = "#removeSectionForm_" + callNumber;
 	//console.log(formName);
-    ga('send', 'event', 'Remove Section', 'user clicked','removeSection', callNumber);
 	$('body').css('cursor', 'wait');
 	$.ajax({
 		type: "POST",

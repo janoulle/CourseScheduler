@@ -45,3 +45,18 @@ exposed this incompatibility. Use the current Sass 1.109.0 branch, which has no
 matching current advisory in the exact-version GitHub check. Do not patch the
 vendor compiler, suppress the build failure or force the incompatible major.
 Revisit this pin when Bootstrap supports the newer Sass API.
+
+Client analytics calls and the remote analytics include were removed. One old
+download path sent the rendered schedule image to client analytics. The source
+fix stops that path; no real schedule was used to test or reproduce it. Existing
+server-side integrations remain a separate review surface.
+
+The flow under test is: actual canvas consumer initializes a synthetic course
+-> rectangle retains its coordinates and data -> pointer drag and PNG output
+work. Both coursepicker.js and share.js run unchanged in hosted sandboxed
+Firefox at desktop and mobile viewports. The separate control story exercises
+production dialog markup and tour content: collapse -> login dialog -> tab ->
+Escape -> popover -> tour next/close. All external requests and WebSockets are
+blocked. Screenshots contain synthetic fixtures only. Browser plugin not
+available; hosted Playwright preserves the owner-host execution boundary.
+This does not test PHP, real course search, account access, storage or deployment.

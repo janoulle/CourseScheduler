@@ -287,6 +287,6 @@ $ogdesc = "Plan your college schedule with ease using this course schedule appli
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    <?php require_once("includes/analyticstracking.inc") ?>
+    
   </body>
 </html>

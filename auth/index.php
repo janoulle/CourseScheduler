@@ -290,6 +290,6 @@ if (!isset($params['oauth_token'])) {
 
 		</div><!--/.container-->
     <?php require_once("../includes/dialogs.inc") ?>	
-    <?php require_once("../includes/analyticstracking.inc") ?>
+    
   </body>
 </html>

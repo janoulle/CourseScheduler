@@ -15,7 +15,6 @@ $(function(){
 	$('#selectedSchedule').change(function(){
         var scheduleSelectedID = $('#selectedSchedule').val();
         var optionText = $('option[value="'+scheduleSelectedID+'"]').text();
-        ga('send', 'event', 'Schedule change', 'scheduleID', scheduleSelectedID);
 		$('body').css('cursor', 'wait');
 		$.ajax({
 			type: "POST",
@@ -48,7 +47,6 @@ $(function(){
     //Tweeting PNG schedule
     $('#tweetForm').submit(function(e){
         e.preventDefault();
-        ga('send', 'event','User tweeted png', 'username',$('#status').val());
         $.ajax({
             type: "POST",
             url: 'https://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
@@ -85,7 +83,6 @@ $(function(){
     //Tweeting link schedule
     $('#tweetNoPngForm').submit(function(e){
         e.preventDefault();
-        ga('send', 'event','User tweeted link', 'username',$('#status').val());
         $.ajax({
             type: "POST",
             url: 'https://apps.janeullah.com/coursepicker/auth/tweetphoto.php',
@@ -134,7 +131,6 @@ $(function(){
             $('#saveScheduleError').html("").append("Please select a schedule to save!").show();
             $('#saveScheduleSuccess').html("").hide();
         }else if (shortName1 === shortName2){            
-            ga('send', 'event', 'Schedule save', 'shortName', shortName1);
             $('body').css('cursor', 'wait');
             $.ajax({
                 type: "POST",
@@ -175,7 +171,6 @@ $(function(){
 function updateSchedule(){
     var shortName = $('#savedShortName').val();
     var selectedScheduleID = $('#scheduleID').val();
-    ga('send', 'event', 'Schedule update', 'shortName', shortName);
     $('body').css('cursor', 'wait');
     $.ajax({
         type: "POST",
@@ -217,7 +212,6 @@ function grabImage(){
             //Grabbing the base64 part only
             imgUrl = imgUrl.substring(index+1);
                 
-            ga('send', 'event', 'Schedule png download', 'imgurl', imgUrl);
             $('body').css('cursor', 'wait');
             $.ajax({
                 type: "POST",

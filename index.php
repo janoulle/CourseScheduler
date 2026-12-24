@@ -369,7 +369,6 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                                     }, 4000);
                                 }else{
                                     //_gaq.push(['_trackEvent', 'Typeahead Selected', courseValue,  'User selected ' + courseValue]);
-                                    ga('send', 'Typeahead Triggered', 'User selected', courseValue, 'courseEntry');
                                     $('body').css('cursor', 'wait');
                                     //console.log("semSelected: " + semSelected + "\n" + "courseValue: " + courseValue + "\n");
                                     $.ajax({
@@ -422,7 +421,6 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                                 }, 4000);
                             }else{
                                 //_gaq.push(['_trackEvent', 'Other Input Entered', value,  'User selected ' + value]);
-                                ga('send', 'Typeahead Not Selected', 'User entered', entry, 'getSections');
                                 $('body').css('cursor', 'wait');
                                 $.ajax({
                                     type: "POST",
@@ -501,6 +499,6 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
         </li>
     </ol>    
     <?php require_once("includes/dialogs.inc") ?>	
-    <?php require_once("includes/analyticstracking.inc") ?>
+    
   </body>
 </html>

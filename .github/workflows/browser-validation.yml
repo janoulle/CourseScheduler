@@ -1,0 +1,33 @@
+name: Synthetic schedule canvas and controls
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      npm_config_ignore_scripts: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the pinned browser only on this disposable runner
+        run: node node_modules/playwright/cli.js install --with-deps firefox
+      - name: Exercise actual canvas consumers and production controls using synthetic-only content
+        run: npm run test:browser
+      - name: Preserve synthetic test screenshots in the existing repository audience
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: synthetic-browser-test-evidence
+          path: test-results/*.png
+          if-no-files-found: warn

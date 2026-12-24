@@ -140,7 +140,7 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    <?php require_once("includes/analyticstracking.inc") ?>
+    
   </body>
 </html>
 

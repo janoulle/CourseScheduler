@@ -306,7 +306,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 
 		</div><!--/.container-->
     <?php require_once("includes/dialogs.inc") ?>	
-    <?php require_once("includes/analyticstracking.inc") ?>
+    
   </body>
 </html>
 
