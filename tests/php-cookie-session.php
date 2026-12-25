@@ -25,7 +25,7 @@ function courseCookieRequest(string $base, string $route, array $headers = []): 
     $raw = curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
     $size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
-    curl_close($curl);
+    unset($curl);
     courseCookieCheck(is_string($raw), 'http_transfer');
     courseCookieCheck($status === 200, 'http_status');
     $body = json_decode(substr($raw, $size), true, 512, JSON_THROW_ON_ERROR);
