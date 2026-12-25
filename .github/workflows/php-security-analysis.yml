@@ -41,14 +41,14 @@ jobs:
           from pathlib import Path
           root=Path(os.environ['GITHUB_WORKSPACE'])
           target=Path(os.environ['RUNNER_TEMP'])/'php-security'
-          records=subprocess.check_output(['git','ls-files','--stage','-z','--','*.php'],cwd=root).split(b'\0')
+          records=subprocess.check_output(['git','ls-files','--stage','-z','--','*.php','*.inc','*.phtml','*.php3','*.php4','*.php5','*.php7','*.php8'],cwd=root).split(b'\0')
           manifest=[]
           for record in records:
               if not record:continue
               header,name=record.split(b'\t',1)
               mode,blob,stage=header.decode().split()
               path=name.decode('utf-8')
-              if mode not in ('100644','100755') or stage!='0' or not re.fullmatch(r'[A-Za-z0-9_./-]+\.php',path) or '..' in path:
+              if mode not in ('100644','100755') or stage!='0' or not re.fullmatch(r'[A-Za-z0-9_./-]+\.(?:php|inc|phtml|php[34578])',path) or '..' in path:
                   raise ValueError('unsafe_tracked_input')
               file=root/path
               if not stat.S_ISREG(file.lstat().st_mode) or file.is_symlink():raise ValueError('unsafe_tracked_input')

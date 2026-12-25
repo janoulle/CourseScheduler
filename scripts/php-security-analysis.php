@@ -23,6 +23,9 @@ function phpAuditConfig(string $root, string $target): void {
         'loadLibraryPlugins="false" allFunctionsGlobal="true" allConstantsGlobal="true" ' .
         'runTaintAnalysis="true" cacheDirectory="/work/cache">' .
         '<projectFiles><directory name="' . $directory . '"/></projectFiles>' .
+        '<fileExtensions><extension name=".php"/><extension name=".inc"/><extension name=".phtml"/>' .
+        '<extension name=".php3"/><extension name=".php4"/><extension name=".php5"/>' .
+        '<extension name=".php7"/><extension name=".php8"/></fileExtensions>' .
         '<enableExtensions><extension name="mysqli"/></enableExtensions>' .
         '<unsuppressibleIssues><issue name="SecurityIssue"/><issue name="TaintedInput"/></unsuppressibleIssues></psalm>';
     phpAuditRequire(file_put_contents($root . '/psalm.xml', $xml) !== false);
@@ -144,7 +147,7 @@ function phpAuditSource(): array {
     $paths = [];
     foreach ($manifest as $entry) {
         $path = $entry['path'] ?? '';
-        phpAuditRequire(is_string($path) && preg_match('/\A[A-Za-z0-9_.\/-]+\.php\z/', $path) === 1);
+        phpAuditRequire(is_string($path) && preg_match('/\A[A-Za-z0-9_.\/-]+\.(?:php|inc|phtml|php[34578])\z/', $path) === 1);
         phpAuditRequire(!str_contains($path, '..') && !isset($paths[$path]));
         $file = '/source/' . $path;
         phpAuditRequire(is_file($file) && !is_link($file) && filesize($file) <= 2 * 1024 * 1024);

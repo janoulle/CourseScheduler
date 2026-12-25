@@ -282,3 +282,28 @@ Sources checked for this choice:
 [Psalm release](https://github.com/vimeo/psalm/releases/tag/7.51.1),
 [Psalm license](https://github.com/vimeo/psalm/blob/79679b225750c38143608851553b83814227a74c/LICENSE),
 [GitHub runner and storage billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+## Cookie and session maintenance
+
+The cookie helper now uses PHP's maintained options API. Set and delete headers
+keep Secure, HttpOnly and SameSite=Lax. The default cookie is limited to its host;
+an explicitly supplied domain remains supported. Values, expiry handling and the
+helper's in-request set/delete behavior stay available.
+
+The session helper keeps its existing name, data namespace, storage path and
+24-hour lifetime. It requires strict session IDs, cookies-only transport and
+disabled URL session IDs. Cookies are host-only, Secure, HttpOnly and SameSite=Lax.
+An incompatible already-active session or failed configuration/storage stops
+initialization. HTTPS and the existing private session directory are required
+for any eventual deployment; this change does not restore the old server.
+
+The hosted regression uses actual Set-Cookie headers and temporary synthetic
+session storage. It requires the fixed, hash-verified old cookie helper to fail
+specifically for its missing Secure attribute. The changed helpers must pass
+set/delete, explicit-domain compatibility, existing-session persistence,
+rejection of an uninitialized client ID and rejection of URL-only session IDs.
+The loopback fixture is inside the network-disabled validation container. No
+real account, credential, saved session, database or external provider is used.
+
+[PHP session settings](https://www.php.net/manual/en/session.security.ini.php),
+[session cookie options](https://www.php.net/manual/en/function.session-set-cookie-params.php).
