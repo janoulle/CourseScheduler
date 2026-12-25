@@ -38,9 +38,10 @@ for (const [layout, viewport] of Object.entries({desktop:{width:1280,height:900}
         }
         return route.abort('blockedbyclient');
       }
-      if (url.pathname.startsWith('/fixture/')) {
-        const id = url.pathname.slice('/fixture/'.length);
+      if (url.searchParams.has('fixture')) {
+        const id = url.searchParams.get('fixture');
         assert.ok(known.has(id));
+        assert.equal(url.pathname, '/' + known.get(id).path);
         return route.fulfill({contentType:'text/html',body:await readFile(output + '/' + id + '.html')});
       }
       if (url.pathname === '/avatar.png' || url.pathname === '/schedule.png') {
@@ -60,11 +61,11 @@ for (const [layout, viewport] of Object.entries({desktop:{width:1280,height:900}
     for (const item of manifest.cases) {
       if (item.version === 'old' && item.value_kind !== 'markup') continue;
       errors = []; warnings = [];
-      await page.goto(origin + '/fixture/' + item.id);
+      await page.goto(origin + '/' + item.path + '?fixture=' + item.id);
       assert.equal(await page.title(), 'Synthetic PHP output regression');
       assert.ok(await page.locator('h1').isVisible());
       assert.equal(await page.locator('vite-error-overlay,nextjs-portal,[data-nextjs-dialog]').count(), 0);
-      assert.equal(new URL(page.url()).pathname, '/fixture/' + item.id);
+      assert.equal(new URL(page.url()).pathname, '/' + item.path);
       visits++;
       if (item.version === 'old') {
         if (item.kind === 'dialog') {
@@ -133,7 +134,7 @@ for (const [layout, viewport] of Object.entries({desktop:{width:1280,height:900}
         assert.deepEqual(warnings, [], 'Changed-source fragment has no console warning/error');
       }
       console.log('PHP_OUTPUT_ACTION_V1 ' + JSON.stringify({
-        at:new Date().toISOString(),layout,origin,path:'/fixture/' + item.id,
+        at:new Date().toISOString(),layout,origin,path:'/' + item.path,case_id:item.id,
         action:'render-and-check',kind:item.kind,version:item.version,
         result:'passed',recording_coverage:'structured_actions_and_viewport_screenshots',
         scope:'actual_fragments_synthetic_data_no_backend'

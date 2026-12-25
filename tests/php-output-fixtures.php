@@ -47,7 +47,7 @@ function outputRender(string $fragment, array $variables): string {
 }
 
 $normal = 'Zoë "quoted" & O’Neil';
-$markup = 'Quote " & </script><svg data-output-probe="yes" onload="window.__outputProbe=true"></svg>';
+$markup = 'Quote " & </script><svg data-output-probe=yes onload=window.__outputProbe=true></svg>';
 $values = ['normal' => $normal, 'markup' => $markup];
 $cases = [];
 $inventory = [];
@@ -117,7 +117,7 @@ try {
                     : '';
                 $html = '<!doctype html><html lang="en"><head><meta charset="UTF-8">' .
                     '<meta name="viewport" content="width=device-width,initial-scale=1">' .
-                    '<title>Synthetic PHP output regression</title><base href="https://synthetic.invalid/">' . $styles . '</head><body>' .
+                    '<title>Synthetic PHP output regression</title>' . $styles . '</head><body>' .
                     '<main class="container" style="padding:24px"><h1>PHP output regression</h1>' .
                     $scripts . $opener . $rendered . '</main></body></html>';
                 outputRequire(file_put_contents('/output/' . $id . '.html', $html) !== false);
