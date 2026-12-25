@@ -36,7 +36,7 @@ jobs:
           ENTRYPOINT ["/opt/scanner/node_modules/.bin/retire"]
           DOCKERFILE
           docker build --tag local/retirejs:6.1.3 "$RUNNER_TEMP/retire-image"
-          curl --fail --silent --show-error --location https://raw.githubusercontent.com/RetireJS/retire.js/master/repository/jsrepository.json --output "$RUNNER_TEMP/retire-db/jsrepository.json"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --connect-timeout 10 --max-time 90 --retry 1 --retry-delay 2 --retry-max-time 100 https://raw.githubusercontent.com/RetireJS/retire.js/master/repository/jsrepository.json --output "$RUNNER_TEMP/retire-db/jsrepository.json"
           python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); assert "jquery" in data' "$RUNNER_TEMP/retire-db/jsrepository.json"
           sha256sum "$RUNNER_TEMP/retire-db/jsrepository.json" > "$RUNNER_TEMP/retire-results/database.sha256"
       - name: Verify affected and patched detection with networking disabled
