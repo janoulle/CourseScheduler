@@ -71,11 +71,12 @@ function phpAuditControls(): array {
     $code = <<<'FIXTURE'
 <?php
 function audit_input(): string {
-    return (string) ($_GET['value'] ?? '');
+    $value = $_GET['value'] ?? '';
+    return is_string($value) ? $value : '';
 }
 /** @psalm-suppress TaintedHtml */
 function audit_unsafe_html(string $value): void {
-    echo $value; // error: TaintedHtml
+    echo $value; // error: TaintedHtml, TaintedTextWithQuotes
 }
 function audit_safe_html(string $value): void {
     echo htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
