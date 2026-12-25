@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../classes/helpers/output.php'; ?>
 			<div class="container">
 				<div class="navbar-header">
 					<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
@@ -21,9 +22,9 @@
 					<ul id="social" class="nav navbar-nav navbar-right">
 						<!-- If session exists and user is logged in-->
 						<?php if (isset($session->loggedIn) && $session->loggedIn){ 
-							echo "<li class=\"gravatar\"><img id=\"gravatarImg\" class=\"gravatar\" src=\"" . $session->gravatar_url . "\" alt=\"Gravatar image for " . $session->username . "\"  title=\"Gravatar image for " . $session->username . "\"/>";
+							echo "<li class=\"gravatar\"><img id=\"gravatarImg\" class=\"gravatar\" src=\"" . CourseOutput::url($session->gravatar_url) . "\" alt=\"Gravatar image for " . CourseOutput::text($session->username) . "\"  title=\"Gravatar image for " . CourseOutput::text($session->username) . "\"/>";
 							$submenu = "<ul id=\"submenu\" class=\"sub\" style=\"display:none;\">"
-										. "<li id=\"welcome\">Welcome, " .  $session->username. "</li>"
+										. "<li id=\"welcome\">Welcome, " .  CourseOutput::text($session->username). "</li>"
 										. "<li id=\"logoutLi\"><a href=\"#logout\" onclick=\"logout()\">Logout</a></li>"
 										."</ul>"
 										."</li>";

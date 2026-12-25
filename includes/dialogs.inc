@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../classes/helpers/output.php'; ?>
 
 	<!-- Download Schedule Modal -->
 	<div class="modal fade" id="pngModal" tabindex="-1" role="dialog" aria-labelledby="pngModalLabel" aria-hidden="true">
@@ -26,14 +27,14 @@
                         <p id="tweetError" class="alert alert-danger" style="display:none;"></p>
                         <p id="tweetSuccess" class="alert alert-success" style="display:none;"></p>
                         <p>By clicking the "Tweet this" button, you are authorizing <a href="https://apps.janeullah.com/coursepicker/" title="CoursePicker">CoursePicker</a> to post a status update to your twitter
-                        account with the attached schedule image <a href="<?php echo $session->imgUrl; ?>" title="Your Class Schedule">here</a>.</p>
+                        account with the attached schedule image <a href="<?php echo CourseOutput::url($session->imgUrl); ?>" title="Your Class Schedule">here</a>.</p>
                         <?php if (!isset($session->twitter_oauth_token)) { ?>
                             <p class="alert alert-info">It appears you haven't authorized this application to tweet on your behalf, please click the button to begin the process: <a href="https://apps.janeullah.com/coursepicker/auth/index.php" title="Sign in with Twitter to expose enhanced featuers of CoursePicker.!"><img alt="Sign in with Twitter" src="https://apps.janeullah.com/coursepicker/assets/img/signin-twitter.png" style="border:0;display:block;margin-left:100px;" width="158" height="28" /></a></p>
                         <?php } elseif (isset($currentSchedule) && $currentSchedule->isSaved()) { ?>
                             <form id="tweetNoPngForm" name="tweetNoPngForm" class="form-signin" role="form" action="https://apps.janeullah.com/coursepicker/auth/tweetphoto.php" method="post" style="margin-left:4px;">
                                 <div class="form-group">
                                     <label for="status">Tweet Text</label>
-                                    <textarea type="text" name="status" rows="3" cols="80">Check out my <?php echo $semesters[$semesterSelected]; ?> class schedule [https://apps.janeullah.com/coursepicker/share/id=<?php echo $currentSchedule->getShortName();?>] from @coursepicker #uga.</textarea>
+                                    <textarea type="text" name="status" rows="3" cols="80">Check out my <?php echo CourseOutput::text($semesters[$semesterSelected]); ?> class schedule [https://apps.janeullah.com/coursepicker/share/id=<?php echo rawurlencode((string) $currentSchedule->getShortName());?>] from @coursepicker #uga.</textarea>
                                     <input type="hidden" id="action" name="action" value="tweetSchedule" />
                                 </div>
                                 <input type="submit" class="btn btn-primary" value="Tweet This" />
@@ -42,7 +43,7 @@
                             <form id="tweetForm" name="tweetForm" class="form-signin" role="form" action="https://apps.janeullah.com/coursepicker/auth/tweetphoto.php" method="post" style="margin-left:4px;">
                                 <div class="form-group">
                                     <label for="status">Tweet Text</label>
-                                    <textarea type="text" name="status" rows="2" cols="70">Check out my <?php echo $semesters[$semesterSelected]; ?> class schedule created using @coursepicker http://bit.ly/coursepicker #uga.</textarea>
+                                    <textarea type="text" name="status" rows="2" cols="70">Check out my <?php echo CourseOutput::text($semesters[$semesterSelected]); ?> class schedule created using @coursepicker http://bit.ly/coursepicker #uga.</textarea>
                                     <input type="hidden" id="action" name="action" value="tweetPng" />
                                 </div>
                                 <input type="submit" class="btn btn-primary" value="Tweet This" />

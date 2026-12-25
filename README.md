@@ -307,3 +307,39 @@ real account, credential, saved session, database or external provider is used.
 
 [PHP session settings](https://www.php.net/manual/en/session.security.ini.php),
 [session cookie options](https://www.php.net/manual/en/function.session-set-cookie-params.php).
+
+## PHP view output
+
+The view helper uses PHP's maintained encoders. HTML text and quoted attributes
+use `htmlspecialchars` with quote encoding and invalid-character replacement.
+Inline JavaScript values use `json_encode` with HTML-sensitive characters encoded.
+This keeps existing JSON strings as strings. Account image and schedule-preview
+links permit validated HTTP/HTTPS URLs; other schemes become a harmless link.
+This URL check does not authorize a server-side download.
+
+The hosted PHP view regression reads exact source fragments from the main,
+about, help, saved/shared schedule, activation/reset and shared navigation/dialog
+templates. It renders synthetic account values using PHP8.5.14. It does not run
+the full entrypoints, private configuration, authentication, database or provider
+integrations. Fixed public baseline files are hash-verified. The old fragments
+must reproduce markup/script insertion or an unsafe link scheme; the changed
+fragments must preserve text, JSON data and native menu/dialog behavior.
+
+Firefox uses the existing Playwright1.66.1 lock with its matching official
+Microsoft image pinned by digest. The job mounts the verified Node26.15.1
+installation and overrides the image's bundled Node. Rendering and browser
+regressions run in separate disposable, non-root, read-only containers without
+networking, capabilities or production credentials. Browser routing provides
+only synthetic documents, repository assets and placeholder images.
+
+The Browser plugin is not available in this task; the existing hosted
+Playwright path supplies rendered validation. The tests cover desktop1280x900
+and mobile390x844 and record structured actions and viewport screenshots.
+These checks do not establish whole-server readiness or actual account flows.
+No complete tab video is recorded by this hosted recipe.
+
+Sources:
+[PHP HTML encoding](https://www.php.net/manual/en/function.htmlspecialchars.php),
+[PHP JSON encoding](https://www.php.net/manual/en/function.json-encode.php),
+[OWASP output contexts](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html),
+[official Playwright container](https://playwright.dev/docs/docker).

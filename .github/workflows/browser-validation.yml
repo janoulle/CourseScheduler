@@ -31,3 +31,96 @@ jobs:
           name: synthetic-browser-test-evidence
           path: test-results/*.png
           if-no-files-found: warn
+
+  php-output:
+    name: PHP view output regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      npm_config_ignore_scripts: 'true'
+      BROWSER_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify and install the existing locked browser dependencies
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "$(npm --version)" = "11.21.3"
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare fixed old public templates and pinned runtime images
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/php-output-baseline"
+          mkdir -p "$baseline" "$RUNNER_TEMP/php-output"
+          for path in index.php about.php howto.php saveschedule.php share/index.php activate.php reset.php includes/navigation.inc includes/dialogs.inc; do
+            mkdir -p "$baseline/$(dirname "$path")"
+            curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+              --connect-timeout 10 --max-time 90 \
+              "https://raw.githubusercontent.com/janoulle/CourseScheduler/18eb509d90032e01adc634a8742a5f78e24aa832/$path" \
+              --output "$baseline/$path"
+          done
+          cd "$baseline"
+          printf '%s  %s\n' \
+            72a67bf77ca6178fb95f8c7998c8359c26f5fd663fdb6181cb54b7d796b8b8e9 index.php \
+            4062784d2f23e1dfccb6256abac95c46cc07271a6d1a7698ccc70dc8c7ffa42e about.php \
+            54bd98c5f6798df60350d2c975216b52c5fbc2197e295955d21c02f741d58a38 howto.php \
+            983bf77dcb71dbbd8f58f5fcc7005df5f5a73efb609d1958bcae8f207145291d saveschedule.php \
+            840f3ad4fb3dc3c63f5c112b4d426d4296416ff74816811f17fdd736526b7f14 share/index.php \
+            a83a29f2d1fb7f4c6ebe17e3890ce10c8042864bba8d2e1408f9cdadb88686a9 activate.php \
+            d05b7305ebfa57d4b107a0b6e7f1b3f25c24a8d3ee5938fca5067e5554ff654b reset.php \
+            0d89ff68060935e87bed53573caa44ffdda00a2cc52eb04fba759079f26bcdb4 includes/navigation.inc \
+            bc0f7d23fb79add83c6634a043d4bf19ce55e4e5cb77d98c437d48cf25642100 includes/dialogs.inc \
+            | sha256sum --check
+          cd "$GITHUB_WORKSPACE"
+          docker build --tag local/php-output-validation --file .github/docker/php-validation.Dockerfile .github/docker
+          docker pull --platform=linux/amd64 "$BROWSER_IMAGE"
+      - name: Render actual PHP fragments with synthetic data and networking disabled
+        run: |
+          set -euo pipefail
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=2 \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m \
+            -v "$GITHUB_WORKSPACE:/source:ro" -v "$RUNNER_TEMP/php-output-baseline:/baseline:ro" \
+            -v "$RUNNER_TEMP/php-output:/output:rw" -w /source local/php-output-validation \
+            php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-output-fixtures.php
+      - name: Exercise the old failures and changed output in isolated Firefox
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/test-results"
+          node_install_root="$(dirname "$(dirname "$(command -v node)")")"
+          container="php-output-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          timeout 480s docker run --rm --name "$container" --init --network=none \
+            --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=256 --memory=2g --cpus=2 --shm-size=512m \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m \
+            -e HOME=/tmp -e PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin \
+            -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            -v "$node_install_root:/opt/node:ro" -v "$GITHUB_WORKSPACE:/source:ro" \
+            -v "$RUNNER_TEMP/php-output:/output:ro" -v "$GITHUB_WORKSPACE/test-results:/evidence:rw" \
+            -w /source --entrypoint /opt/node/bin/node "$BROWSER_IMAGE" --test test/php-output-browser.test.mjs
+      - name: Bound the additional synthetic screenshot storage
+        id: output_screenshots
+        if: always()
+        run: |
+          python3 - <<'PYIMAGE'
+          from pathlib import Path
+          paths=list(Path('test-results').glob('*-php-output*.png'))
+          total=sum(path.stat().st_size for path in paths)
+          print('PHP_OUTPUT_SCREENSHOTS_V1', len(paths), total)
+          if total > 1024 * 1024:
+              raise SystemExit('Synthetic screenshot storage exceeded the one-MiB bound')
+          PYIMAGE
+      - name: Preserve the synthetic view screenshots in the existing repository audience
+        if: always() && steps.output_screenshots.outcome == 'success'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: synthetic-php-output-test-evidence
+          path: test-results/*-php-output*.png
+          if-no-files-found: warn

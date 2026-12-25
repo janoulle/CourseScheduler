@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/classes/helpers/output.php';
 require_once 'classes/helpers/session.php';
 require_once dirname(__FILE__) . '/../../creds/coursepicker_debug.inc';
 require_once dirname(__FILE__) . '/../../creds/mixpanel_coursepicker.inc';
@@ -95,37 +96,37 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 <html lang="en">
 	 <head>
 		<meta charset="utf-8">
-		<title><?php echo $title;?></title>
+		<title><?php echo CourseOutput::text($title); ?></title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="description" content="<?php echo $shortdesc; ?>">
+		<meta name="description" content="<?php echo CourseOutput::text($shortdesc); ?>">
 		<meta name="author" content="Jane Ullah">
 		<!-- FB metadata -->
-		<meta property="og:locale" content="<?php echo $oglocale;?>" />
-		<meta property="og:title" content="<?php echo $ogtitle; ?>" />
-		<meta property="og:description" content="<?php echo $ogdesc; ?>"/>
-		<meta property="og:url" content="<?php echo $officialurl;?>" />
-		<meta property="og:site_name" content="<?php echo $ogtitle; ?>" />
-		<meta property="og:image" content="<?php echo $ogimg; ?>" />    
+		<meta property="og:locale" content="<?php echo CourseOutput::text($oglocale); ?>" />
+		<meta property="og:title" content="<?php echo CourseOutput::text($ogtitle); ?>" />
+		<meta property="og:description" content="<?php echo CourseOutput::text($ogdesc); ?>"/>
+		<meta property="og:url" content="<?php echo CourseOutput::text($officialurl); ?>" />
+		<meta property="og:site_name" content="<?php echo CourseOutput::text($ogtitle); ?>" />
+		<meta property="og:image" content="<?php echo CourseOutput::text($ogimg); ?>" />
 
 		<!-- Twitter Card -->
 		<meta name="twitter:card" content="summary">
-		<meta name="twitter:site" content="<?php echo $coursepicker; ?>">
-		<meta name="twitter:title" content="<?php echo $ogtitle;?>">
-		<meta name="twitter:creator" content="<?php echo $creator; ?>">
-		<meta name="twitter:description" content="<?php echo $ogdesc;?>">
-		<meta name="twitter:image:src" content="<?php echo $ogimg;?>">
+		<meta name="twitter:site" content="<?php echo CourseOutput::text($coursepicker); ?>">
+		<meta name="twitter:title" content="<?php echo CourseOutput::text($ogtitle); ?>">
+		<meta name="twitter:creator" content="<?php echo CourseOutput::text($creator); ?>">
+		<meta name="twitter:description" content="<?php echo CourseOutput::text($ogdesc); ?>">
+		<meta name="twitter:image:src" content="<?php echo CourseOutput::text($ogimg); ?>">
 
-		<meta itemprop="name" content="<?php echo $ogtitle; ?>">
-		<meta itemprop="description" content="<?php echo $ogdesc;?>">
-		<meta itemprop="image" content="<?php echo $ogimg; ?>">
+		<meta itemprop="name" content="<?php echo CourseOutput::text($ogtitle); ?>">
+		<meta itemprop="description" content="<?php echo CourseOutput::text($ogdesc); ?>">
+		<meta itemprop="image" content="<?php echo CourseOutput::text($ogimg); ?>">
 
 		<script type="text/javascript">
 
 			<?php
 				try{
-					echo "var sched = '". $sched . "';";
+					echo "var sched = " . CourseOutput::javascript($sched) . ";";
                     echo "var uga_buildings = {};";
-					echo "var sListings = '". $sectionListingsJSON . "';";
+					echo "var sListings = " . CourseOutput::javascript($sectionListingsJSON) . ";";
 				}catch(Exception $e){
 					echo "console.log(\"Problem getting schedule.\");";
 				}
@@ -186,7 +187,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                                 if (isset($session->uga_file)){
                                     $session->uga_file = file_get_contents("assets/json/uga_building_names.json");
                                 }
-                                echo "uga_buildings = $.parseJSON(" . json_encode($session->uga_file) . ");"; 
+                                echo "uga_buildings = $.parseJSON(" . CourseOutput::javascript($session->uga_file) . ");";
                             ?>
                         }) 
                     }
@@ -195,7 +196,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                         if (isset($session->uga_file)){
                             $session->uga_file = file_get_contents("assets/json/uga_building_names.json");
                         }
-                        echo "uga_buildings = $.parseJSON(" . json_encode($session->uga_file) . ");"; 
+                        echo "uga_buildings = $.parseJSON(" . CourseOutput::javascript($session->uga_file) . ");";
                     ?>
                     console.log("Error getting item from local storage.");
                     console.log(e);
@@ -253,11 +254,11 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
                                 <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                                    <img id="gravatarImg" class="gravatar" src="<?php echo $session->gravatar_url; ?>" alt="Gravatar image for <?php echo $session->username; ?>"/>
+                                    <img id="gravatarImg" class="gravatar" src="<?php echo CourseOutput::url($session->gravatar_url); ?>" alt="Gravatar image for <?php echo CourseOutput::text($session->username); ?>"/>
                                     <b class="caret" style="float:right;"></b>
                                 </a>
                                 <ul id="menuDropdown" class="dropdown-menu">
-                                    <li id="welcome">Welcome,  <?php echo $session->screen_name; ?></li>
+                                    <li id="welcome">Welcome,  <?php echo CourseOutput::text($session->screen_name); ?></li>
                                     <li id="saveScheduleLi"><a href="./saveschedule.php" title="Click to save your created schedules.">Save Schedule</a></li>
 									<li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
 									<li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
@@ -267,10 +268,10 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
                             <!-- If user only signs in with twitter-->
 							<li class="dropdown gravatar">
                                 <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                                    <img id="avatarImg" class="gravatar" src="./assets/img/mm.png" alt="Default image for <?php echo $session->screen_name; ?>"  title="Avatar for <?php echo $session->screen_name; ?>"/>
+                                    <img id="avatarImg" class="gravatar" src="./assets/img/mm.png" alt="Default image for <?php echo CourseOutput::text($session->screen_name); ?>"  title="Avatar for <?php echo CourseOutput::text($session->screen_name); ?>"/>
                                     <b class="caret" style="float:right;"></b></a>
                                 <ul id="menuDropdown" class="dropdown-menu">
-                                    <li id="welcome">Welcome, <?php echo $session->screen_name; ?></li>
+                                    <li id="welcome">Welcome, <?php echo CourseOutput::text($session->screen_name); ?></li>
                                     <li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
                                     <li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
                                 </ul>
@@ -290,7 +291,7 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 		    <div class="col-xs-5 col-sm-3 col-md-3" id="leftdiv">
 				<div class="row">
 					<p id="infoMessage" class="alert alert-info">
-						<?php echo $semesters[$semesterSelected]; ?>
+						<?php echo CourseOutput::text($semesters[$semesterSelected]); ?>
 					</p>
 					<div class="sidebar" id="messages">                        
                         <p id="errorMessage" class="alert alert-danger" style="display:none;"></p>
@@ -317,14 +318,14 @@ $ogdesc = "Plan your UGA class schedule with ease using this course scheduling a
 							</select>
 						</form>
                         <script type="text/javascript">
-                            $('#semesterSelection').val(<?php echo "'" . $semesterSelected . "'";?>);
+                            $('#semesterSelection').val(<?php echo CourseOutput::javascript($semesterSelected);?>);
                         </script>
 					</div>
 
 					<div id="searchBox" class="sidebar">
 						<span class="intro">Search: </span><br/>		
-						<input id="jsonURL" name="jsonURL" type="hidden" value="<?php echo $jsonURL;?>" />
-						<input type="hidden" name="selectedSemester" id="selectedSemester" value="<?php echo $semesterSelected; ?>" />
+						<input id="jsonURL" name="jsonURL" type="hidden" value="<?php echo CourseOutput::text($jsonURL); ?>" />
+						<input type="hidden" name="selectedSemester" id="selectedSemester" value="<?php echo CourseOutput::text($semesterSelected); ?>" />
                         <input class="form-control" type="text" id="courseEntry" name="courseEntry" placeholder="e.g. CSCI 1302" /><br/>
                         <span id="manualEntry" class="input-group-addon">Go</span>					
 					</div>
