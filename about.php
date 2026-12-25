@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/classes/helpers/output.php';
 require_once 'classes/helpers/session.php';
 $session = new Session();
 $errorMessage = $session->errorMessage;
@@ -10,9 +11,9 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
 <html lang="en">
 	 <head>
 		<meta charset="utf-8">
-		<title><?php echo $title;?></title>
+		<title><?php echo CourseOutput::text($title); ?></title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="description" content="<?php echo $shortdesc; ?>">
+		<meta name="description" content="<?php echo CourseOutput::text($shortdesc); ?>">
 		<meta name="author" content="Jane Ullah">
         <meta name="robots" content="noindex">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,11 +61,11 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
                             <!-- If session exists and user is logged in-->
 							<li class="dropdown gravatar">
                                 <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                                    <img id="gravatarImg" class="gravatar" src="<?php echo $session->gravatar_url; ?>" alt="Gravatar image for <?php echo $session->username; ?>"/>
+                                    <img id="gravatarImg" class="gravatar" src="<?php echo CourseOutput::url($session->gravatar_url); ?>" alt="Gravatar image for <?php echo CourseOutput::text($session->username); ?>"/>
                                     <b class="caret" style="float:right;"></b>
                                 </a>
                                 <ul id="menuDropdown" class="dropdown-menu">
-                                    <li id="welcome">Welcome,  <?php echo $session->screen_name; ?></li>
+                                    <li id="welcome">Welcome,  <?php echo CourseOutput::text($session->screen_name); ?></li>
                                     <li id="saveScheduleLi"><a href="http://apps.janeullah.com/coursepicker/saveschedule.php" title="Click to save your created schedules.">Save Schedule</a></li>
 									<li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to tweet a link to this schedule. Please save the schedule first otherwise you will simply be tweeting a png of the schedule in which case you should click the \"Download Schedule\" link first.">Tweet Schedule</a></li>
 									<li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
@@ -74,10 +75,10 @@ $shortdesc = "Learn how to use Course Picker, a web application for planning the
                             <!-- If user only signs in with twitter-->
 							<li class="dropdown gravatar">
                                 <a id="menuLi" href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                                    <img id="avatarImg" class="gravatar" src="http://apps.janeullah.com/coursepicker/assets/img/mm.png" alt="Default image for <?php echo $session->screen_name; ?>"  title="Avatar for <?php echo $session->screen_name; ?>"/>
+                                    <img id="avatarImg" class="gravatar" src="http://apps.janeullah.com/coursepicker/assets/img/mm.png" alt="Default image for <?php echo CourseOutput::text($session->screen_name); ?>"  title="Avatar for <?php echo CourseOutput::text($session->screen_name); ?>"/>
                                     <b class="caret" style="float:right;"></b></a>
                                 <ul id="menuDropdown" class="dropdown-menu">
-                                    <li id="welcome">Welcome, <?php echo $session->screen_name; ?></li>
+                                    <li id="welcome">Welcome, <?php echo CourseOutput::text($session->screen_name); ?></li>
                                     <li id="tweetScheduli"><a data-bs-toggle="modal" href="#tweetModal" title="Click to save your created schedules.">Tweet Schedule</a></li>
                                     <li id="logoutLi"><a href="#logout" title="Click to log out!" onclick="logout()">Logout</a></li>
                                 </ul>

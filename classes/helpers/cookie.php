@@ -61,7 +61,7 @@ class Cookie
     if (!headers_sent())
     {
       if ($domain === false)
-        $domain = $_SERVER['HTTP_HOST'];
+        $domain = '';
 
       if ($expiry === -1)
         $expiry = 1893456000; // Lifetime = 2030-01-01 00:00:00
@@ -70,7 +70,8 @@ class Cookie
       else
         $expiry = strtotime($expiry);
 
-      $retval = @setcookie($name, $value, $expiry, $path, $domain);
+      $retval = setcookie($name, $value, ['expires' => $expiry, 'path' => $path,
+        'domain' => $domain, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
       if ($retval)
         $_COOKIE[$name] = $value;
     }
@@ -92,8 +93,9 @@ class Cookie
     if (!headers_sent())
     {
       if ($domain === false)
-        $domain = $_SERVER['HTTP_HOST'];
-      $retval = setcookie($name, '', time() - 3600, $path, $domain);
+        $domain = '';
+      $retval = setcookie($name, '', ['expires' => time() - 3600, 'path' => $path,
+        'domain' => $domain, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
       if ($remove_from_global)
         unset($_COOKIE[$name]);

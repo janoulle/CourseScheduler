@@ -228,3 +228,118 @@ Firefox reports bounding-box repairs for the unchanged legacy Glyphicons font.
 The rendered checks limit that known warning to the exact reviewed font hash.
 All other console warnings and errors still fail. The checks require a loaded,
 visible collapse icon and wait for its section animation before screenshots.
+
+## Offline PHP security analysis
+
+The security analysis reads every tracked PHP file, including copied libraries
+and the analysis wrapper. It never runs the application or its autoloader.
+The existing component tests and whole-server deployment limits still apply.
+
+| Option | Fit and limit |
+| --- | --- |
+| Existing CodeQL setup | Keep its workflow, C, JavaScript and Python checks. It does not support PHP. |
+| Semgrep Community Edition | Supports PHP patterns, but its single-function scope is narrower for this legacy application's helper calls. |
+| Psalm 7.51.1 | Selected for PHP analysis across functions, native expected-finding fixtures and its MIT license. Run only the pinned public PHAR in an isolated container. |
+
+The workflow reuses the existing PHP 8.5.14 image recipe. It verifies the
+analyzer's published SHA-256 before execution. This hash is an integrity pin;
+it is not a build attestation or proof that the publisher was never compromised.
+The exact upstream source revision is
+79679b225750c38143608851553b83814227a74c.
+
+Only tracked, regular PHP files enter the analyzer. Git blob hashes bind the
+export to the checkout. The controlled configuration lives outside the source
+tree. It loads no project Composer autoloader, library plugin, baseline or
+effective source-supplied security suppression. Native Psalm fixtures must detect unsafe HTML
+and SQL flows across functions, accept escaped HTML and prepared SQL, and
+leave application/autoloader sentinels untouched before real analysis starts.
+Psalm owns the security-suppression policy; source annotations that redefine
+taint behavior are rejected using PHP's standard comment tokenizer.
+
+Analysis runs without networking, as a non-root user, with read-only source,
+no capabilities, a protected /tmp and bounded runtime/memory/processes.
+No provider, database, mail account, real schedule or owner credential is used.
+All reported issues remain failures; no finding is dismissed for a green job.
+
+A clean checkout needs no global analyzer installation. Open the GitHub Actions
+PHP security workflow at the reviewed revision. Verify its tool hash, controls,
+source SHA/tree, file inventory and actual analysis result. A missing receipt,
+crash, invalid report or changed input is incomplete coverage.
+
+Only projected type/path/line metadata enters the existing run logs and summary.
+The application report omits source excerpts, raw messages and trace bodies.
+Synthetic control failures may show their fixture diagnostics. Raw temporary
+tool output remains on the disposable runner until provider cleanup; it is not
+a preserved full report. The workflow creates no extra artifact/cache storage
+and changes no existing retention setting. Standard public Linux runner
+compute is free under GitHub's current billing rules.
+
+Sources checked for this choice:
+[CodeQL languages](https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/),
+[Semgrep CE limits](https://docs.semgrep.dev/semgrep-ce-languages),
+[Psalm fixture format](https://github.com/vimeo/psalm/blob/79679b225750c38143608851553b83814227a74c/docs/running_psalm/command_line_usage.md),
+[Psalm autoloader behavior](https://github.com/vimeo/psalm/blob/79679b225750c38143608851553b83814227a74c/src/Psalm/Internal/CliUtils.php),
+[Psalm release](https://github.com/vimeo/psalm/releases/tag/7.51.1),
+[Psalm license](https://github.com/vimeo/psalm/blob/79679b225750c38143608851553b83814227a74c/LICENSE),
+[GitHub runner and storage billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+## Cookie and session maintenance
+
+The cookie helper now uses PHP's maintained options API. Set and delete headers
+keep Secure, HttpOnly and SameSite=Lax. The default cookie is limited to its host;
+an explicitly supplied domain remains supported. Values, expiry handling and the
+helper's in-request set/delete behavior stay available.
+
+The session helper keeps its existing name, data namespace, storage path and
+24-hour lifetime. It requires strict session IDs, cookies-only transport and
+disabled URL session IDs. Cookies are host-only, Secure, HttpOnly and SameSite=Lax.
+An incompatible already-active session or failed configuration/storage stops
+initialization. HTTPS and the existing private session directory are required
+for any eventual deployment; this change does not restore the old server.
+
+The hosted regression uses actual Set-Cookie headers and temporary synthetic
+session storage. It requires the fixed, hash-verified old cookie helper to fail
+specifically for its missing Secure attribute. The changed helpers must pass
+set/delete, explicit-domain compatibility, existing-session persistence,
+rejection of an uninitialized client ID and rejection of URL-only session IDs.
+The loopback fixture is inside the network-disabled validation container. No
+real account, credential, saved session, database or external provider is used.
+
+[PHP session settings](https://www.php.net/manual/en/session.security.ini.php),
+[session cookie options](https://www.php.net/manual/en/function.session-set-cookie-params.php).
+
+## PHP view output
+
+The view helper uses PHP's maintained encoders. HTML text and quoted attributes
+use `htmlspecialchars` with quote encoding and invalid-character replacement.
+Inline JavaScript values use `json_encode` with HTML-sensitive characters encoded.
+This keeps existing JSON strings as strings. Account image and schedule-preview
+links permit validated HTTP/HTTPS URLs; other schemes become a harmless link.
+This URL check does not authorize a server-side download.
+
+The hosted PHP view regression reads exact source fragments from the main,
+about, help, saved/shared schedule, activation/reset and shared navigation/dialog
+templates. It renders synthetic account values using PHP8.5.14. It does not run
+the full entrypoints, private configuration, authentication, database or provider
+integrations. Fixed public baseline files are hash-verified. The old fragments
+must reproduce markup/script insertion or an unsafe link scheme; the changed
+fragments must preserve text, JSON data and native menu/dialog behavior.
+
+Firefox uses the existing Playwright1.66.1 lock with its matching official
+Microsoft image pinned by digest. The job mounts the verified Node26.15.1
+installation and overrides the image's bundled Node. Rendering and browser
+regressions run in separate disposable, non-root, read-only containers without
+networking, capabilities or production credentials. Browser routing provides
+only synthetic documents, repository assets and placeholder images.
+
+The Browser plugin is not available in this task; the existing hosted
+Playwright path supplies rendered validation. The tests cover desktop1280x900
+and mobile390x844 and record structured actions and viewport screenshots.
+These checks do not establish whole-server readiness or actual account flows.
+No complete tab video is recorded by this hosted recipe.
+
+Sources:
+[PHP HTML encoding](https://www.php.net/manual/en/function.htmlspecialchars.php),
+[PHP JSON encoding](https://www.php.net/manual/en/function.json-encode.php),
+[OWASP output contexts](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html),
+[official Playwright container](https://playwright.dev/docs/docker).

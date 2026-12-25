@@ -31,6 +31,45 @@ jobs:
             --tmpfs /tmp:rw,nosuid,nodev,size=512m -e COMPOSER_HOME=/tmp/composer -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/app:rw" -v "$RUNNER_TEMP/composer.phar:/composer.phar:ro" -w /app local/php-library-validation \
             php /composer.phar install --no-plugins --no-scripts --no-interaction --no-progress --prefer-dist
+      - name: Prepare exact old helpers for the cookie regression control
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cookie-baseline/classes/helpers"
+          for helper in cookie session; do
+            curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+              --connect-timeout 10 --max-time 90 \
+              "https://raw.githubusercontent.com/janoulle/CourseScheduler/18eb509d90032e01adc634a8742a5f78e24aa832/classes/helpers/$helper.php" \
+              --output "$RUNNER_TEMP/cookie-baseline/classes/helpers/$helper.php"
+          done
+          cd "$RUNNER_TEMP/cookie-baseline"
+          printf '%s  %s\n' \
+            5922610b972c2d71cf54140d6006de41472498b5eee76525f4c201825991a1e2 classes/helpers/cookie.php \
+            1eb7163200c61a12717ca89487d154484970a885fe050eed2c383f7ccd599d0a classes/helpers/session.php \
+            | sha256sum --check
+      - name: Require the cookie regression test to detect the old insecure code
+        id: baseline
+        run: |
+          set -euo pipefail
+          status=0
+          docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp -e COURSE_COOKIE_SOURCE=/baseline \
+            -v "$GITHUB_WORKSPACE:/source:ro" -v "$RUNNER_TEMP/cookie-baseline:/baseline:ro" -w /source \
+            local/php-library-validation php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-cookie-session.php > "$RUNNER_TEMP/cookie-baseline-result.json" || status=$?
+          test "$status" = 1
+          python3 - <<'PYCONTROL'
+          import json, os
+          from pathlib import Path
+          output=(Path(os.environ['RUNNER_TEMP'])/'cookie-baseline-result.json').read_text().strip()
+          prefix='COOKIE_SESSION_V1 '
+          if not output.startswith(prefix):
+              print('COOKIE_BASELINE_DIAGNOSTIC_V1', json.dumps({'bytes':len(output),'lines':len(output.splitlines())}))
+              raise SystemExit('Expected a structured cookie regression result')
+          result=json.loads(output[len(prefix):])
+          print('COOKIE_BASELINE_RESULT_V1', json.dumps(result,sort_keys=True))
+          if result.get('status')!='failed' or result.get('failure')!='cookie_secure_missing':
+              raise SystemExit('Old cookie code did not fail for the expected security reason')
+          print('COOKIE_BASELINE_V1 expected_insecure_cookie_detected')
+          PYCONTROL
       - name: Check actual libraries and strict HTTPS without network access
         id: source
         run: |
@@ -38,7 +77,9 @@ jobs:
           docker run --rm --network=none --user="$(id -u):$(id -g)" --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE:/source:ro" -w /source local/php-library-validation \
-            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php; php -l automations/report-source.php; php -l automations/grabcsvfiles.php; bash tests/https-fixture.sh'
-      - name: Require both isolated PHP library scenarios to pass
+            sh -euc 'php -l includes/phpmailer/PHPMailerAutoload.php; php -l tests/php-mailer.php; php tests/php-mailer.php; php -l classes/helpers/cookie.php; php -l classes/helpers/session.php; php -l tests/php-cookie-session.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-cookie-session.php; php -l includes/securimage/securimage.php; php -l tests/php-captcha.php; php -d display_errors=0 -d log_errors=1 -d error_log=/dev/stderr tests/php-captcha.php; php -l automations/report-source.php; php -l automations/grabcsvfiles.php; bash tests/https-fixture.sh'
+      - name: Require the old-code regression and all changed-source scenarios to pass
         if: always()
-        run: test '${{ steps.source.outcome }}' = success
+        run: |
+          test '${{ steps.baseline.outcome }}' = success
+          test '${{ steps.source.outcome }}' = success

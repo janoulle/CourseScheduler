@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/classes/helpers/output.php';
 require_once dirname(__FILE__) . '/../../creds/coursepicker_debug.inc';
 require_once dirname(__FILE__) . '/classes/helpers/UserHelper.php';  
 require_once dirname(__FILE__) . '/../../creds/dhpath.inc';
@@ -107,9 +108,9 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
 <html lang="en">
 	 <head>
 		<meta charset="utf-8">
-		<title><?php echo $title;?></title>
+		<title><?php echo CourseOutput::text($title); ?></title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="description" content="<?php echo $shortdesc; ?>">
+		<meta name="description" content="<?php echo CourseOutput::text($shortdesc); ?>">
 		<meta name="author" content="Jane Ullah">
         <meta name="robots" content="noindex">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,7 +268,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                                 <label for="email">Confirm Email</label>
                                 <input type="email" class="form-control" id="email" name="email" placeholder="Enter email" required>
                             </div>
-                            <input type="hidden" id="token" name="token" value="<?php echo $validToken; ?>" />
+                            <input type="hidden" id="token" name="token" value="<?php echo CourseOutput::text($validToken); ?>" />
                             <input type="hidden" id="action" name="action" value="resetPassword" />
                             <button type="submit" class="btn btn-primary">Submit</button>
                             <button type="button" class="btn btn-default">Clear</button> 
@@ -291,7 +292,7 @@ $shortdesc = "A course scheuling app for the University of Georgia Computer Scie
                         <?php if (isset($session->resetRequestValidated) && $session->resetRequestValidated){ ?>
                         <?php } ?>  
                     <?php } else { ?>  
-                        <p id="errorMessage" class="alert alert-danger"><?php echo $result['errorMessage']; ?>.</p>
+                        <p id="errorMessage" class="alert alert-danger"><?php echo CourseOutput::text($result['errorMessage']); ?>.</p>
                         <p>
                             If you got here by accident, return to the homepage and get back to <a href="http://apps.janeullah.com/coursepicker/" title="Create your perfect class schedule.">crafting your perfect schedule</a>!
                         </p>

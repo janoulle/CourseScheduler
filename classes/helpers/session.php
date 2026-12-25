@@ -8,11 +8,38 @@ class Session {
     private $session_name;
 
     function __construct(){
-        session_save_path(dirname($_SERVER['DOCUMENT_ROOT']) . '/sessions/coursepicker');
-        session_set_cookie_params(86400,"/","janeullah.com",false,true);
-        session_name('CoursePicker');
-        session_start(); 
-        $this->session_name = 'CoursePicker';       
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $parameters = session_get_cookie_params();
+            if (session_name() !== 'CoursePicker' ||
+                ini_get('session.use_strict_mode') !== '1' ||
+                ini_get('session.use_only_cookies') !== '1' ||
+                ini_get('session.use_trans_sid') !== '0' ||
+                !$parameters['secure'] || !$parameters['httponly'] ||
+                $parameters['domain'] !== '' || $parameters['samesite'] !== 'Lax') {
+                throw new RuntimeException('Session security settings are unavailable.');
+            }
+            $this->session_name = 'CoursePicker';
+            return;
+        }
+        foreach ([
+            'session.use_cookies' => '1',
+            'session.use_only_cookies' => '1',
+            'session.use_strict_mode' => '1',
+            'session.use_trans_sid' => '0'
+        ] as $setting => $value) {
+            if (ini_set($setting, $value) === false) {
+                throw new RuntimeException('Session security settings are unavailable.');
+            }
+        }
+        if (session_save_path(dirname($_SERVER['DOCUMENT_ROOT']) . '/sessions/coursepicker') === false ||
+            !session_set_cookie_params([
+                'lifetime' => 86400, 'path' => '/', 'domain' => '',
+                'secure' => true, 'httponly' => true, 'samesite' => 'Lax'
+            ]) ||
+            session_name('CoursePicker') === false || !session_start()) {
+            throw new RuntimeException('Session storage is unavailable.');
+        }
+        $this->session_name = 'CoursePicker';
     }
     
     //__set: $_SESSION[KEY]['var'] = 17
